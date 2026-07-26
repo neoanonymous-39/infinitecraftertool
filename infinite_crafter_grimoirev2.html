@@ -1,0 +1,2666 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infinite Crafter (TD) — v1.5 Grimoire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#11141a;
+    --bg-panel:#171b22;
+    --bg-card:#1c212a;
+    --ink:#eae5d8;
+    --muted:#8890a0;
+    --line: rgba(234,229,216,0.10);
+    --line-strong: rgba(234,229,216,0.22);
+    --tier0:#c9c2b3;
+    --tier1:#48b3a3;
+    --tier2:#d99a3a;
+    --tier3:#c15a48;
+    --tier4:#9576d9;
+    --tier5:#e8c34a;
+    --glow: 0 0 0 rgba(0,0,0,0);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at 20% -10%, rgba(72,179,163,0.08), transparent 45%),
+      radial-gradient(ellipse at 90% 10%, rgba(193,90,72,0.07), transparent 40%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Space Grotesk', sans-serif;
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:36px 20px 0;}
+
+  /* ---------- HEADER ---------- */
+  header{ text-align:center; margin-bottom:34px; }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--tier1); margin-bottom:10px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:700; font-size:clamp(32px,5.5vw,52px);
+    margin:0 0 8px; letter-spacing:-0.01em;
+  }
+  h1 em{ font-style:italic; font-weight:400; color:var(--tier2); }
+  .sub{ color:var(--muted); font-size:14.5px; max-width:520px; margin:0 auto; line-height:1.55; }
+
+  .lang-toggle{
+    display:inline-flex; margin-top:16px; border:1px solid var(--line-strong);
+    border-radius:999px; overflow:hidden;
+  }
+  .lang-toggle button{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.08em;
+    padding:6px 16px; border:none; background:transparent; color:var(--muted); cursor:pointer; transition:.15s;
+  }
+  .lang-toggle button.active{ background:var(--tier1); color:#0d1512; }
+
+  .page-nav{ display:inline-flex; margin-top:12px; gap:8px; }
+  .page-nav-btn{
+    font-family:'Space Grotesk',sans-serif; font-size:12.5px; font-weight:600;
+    padding:8px 18px; border-radius:999px; border:1px solid var(--line-strong);
+    background:var(--bg-card); color:var(--muted); cursor:pointer; transition:.15s;
+  }
+  .page-nav-btn:hover{ border-color:var(--tier1); color:var(--ink); }
+  .page-nav-btn.active{ background:var(--tier1); color:#0d1512; border-color:var(--tier1); }
+
+  /* ---------- MEMORIZE PRIORITY PAGE ---------- */
+  .priority-intro{
+    background:var(--bg-panel); border:1px solid var(--line-strong); border-radius:16px;
+    padding:22px 24px; margin-bottom:26px;
+  }
+  .priority-intro p{ font-size:13.5px; line-height:1.6; color:var(--ink); margin:0 0 14px; }
+  .priority-legend{ display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+  .priority-legend span{ font-size:12px; color:var(--muted); font-family:'Space Grotesk',sans-serif; }
+  .priority-legend b{ color:var(--tier2); font-weight:600; }
+  .mode-toggle{ display:flex; gap:8px; margin-bottom:10px; }
+  .mode-btn{
+    flex:1; font-family:'JetBrains Mono',monospace; font-size:12px; padding:9px 14px;
+    border-radius:10px; border:1px solid var(--line-strong); background:var(--bg-card);
+    color:var(--muted); cursor:pointer; transition:.15s;
+  }
+  .mode-btn:hover{ border-color:var(--tier1); }
+  .mode-btn.active{ background:var(--tier1); color:#0d1512; border-color:var(--tier1); }
+  .mode-explain{ font-size:11.5px !important; color:var(--muted) !important; font-style:italic; margin:0 !important; }
+
+  .priority-tier{ margin-bottom:28px; }
+  .priority-tier-head{
+    display:flex; align-items:baseline; gap:10px; margin-bottom:10px;
+    border-bottom:1px solid var(--line); padding-bottom:8px; cursor:pointer; user-select:none;
+  }
+  .priority-tier-head:hover h2{ color:var(--tier1); }
+  .priority-tier-head h2{ font-family:'Fraunces',serif; font-size:19px; margin:0; font-weight:600; transition:.15s; }
+  .tier-chevron{ font-size:12px; color:var(--muted); width:12px; }
+  .priority-tier-body{ animation:fadeIn .15s ease; }
+  @keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+  .tier-filter-row{ display:flex; gap:7px; flex-wrap:wrap; margin-top:12px; }
+  .chip-filter{
+    font-family:'JetBrains Mono',monospace; font-size:11.5px; padding:6px 13px; border-radius:999px;
+    border:1px solid var(--line-strong); background:var(--bg-card); color:var(--muted); cursor:pointer; transition:.15s;
+  }
+  .chip-filter:hover{ border-color:var(--tier1); }
+  .chip-filter.active{ background:var(--tier2); color:#181008; border-color:var(--tier2); }
+  .tier-collapse-row{ display:flex; gap:8px; margin-top:12px; }
+
+  .priority-table{ width:100%; border-collapse:collapse; font-size:13px; }
+  .priority-table th{
+    text-align:left; font-family:'JetBrains Mono',monospace; font-size:10px; text-transform:uppercase;
+    letter-spacing:.06em; color:var(--muted); padding:6px 10px; border-bottom:1px solid var(--line-strong);
+  }
+  .priority-table td{ padding:9px 10px; border-bottom:1px solid var(--line); }
+  .priority-table tr:hover td{ background:rgba(255,255,255,0.03); }
+  .priority-table tr{ cursor:pointer; }
+  .prank{ font-family:'JetBrains Mono',monospace; color:var(--muted); width:28px; }
+  .pname{ font-weight:600; display:flex; align-items:center; gap:7px; white-space:nowrap; }
+  .pstat{ font-family:'JetBrains Mono',monospace; color:var(--ink); text-align:center; }
+  .pscore{ font-family:'JetBrains Mono',monospace; font-weight:600; text-align:center; }
+  .pbar-wrap{ width:100%; height:6px; border-radius:999px; background:rgba(255,255,255,0.06); overflow:hidden; }
+  .pbar{ height:100%; border-radius:999px; }
+
+  /* ---------- CHEAT SHEET ---------- */
+  .cheatsheet-toolbar{ display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .cheatsheet-toolbar p{ flex:1; min-width:200px; margin:0 !important; }
+  .cheat-tier{ margin-bottom:22px; }
+  .cheat-tier h2{ font-family:'Fraunces',serif; font-size:17px; margin:0 0 10px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  .cheat-count{ color:var(--muted); font-size:12px; font-weight:400; font-family:'JetBrains Mono',monospace; }
+  .cheat-grid{ columns:2; column-gap:22px; }
+  .cheat-item{
+    display:flex; flex-direction:column; gap:1px; break-inside:avoid; padding:5px 0;
+    border-bottom:1px dotted var(--line); font-size:12.5px;
+  }
+  .cheat-item b{ font-size:13px; }
+  .cheat-item span{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--muted); }
+
+  .health-result{ display:none; margin-bottom:20px; padding:14px 18px; border-radius:12px; font-size:13px; }
+  .health-result.show{ display:block; }
+  .health-result.ok{ background:rgba(72,179,163,0.08); border:1px solid rgba(72,179,163,0.35); color:var(--tier1); }
+  .health-result.bad{ background:rgba(193,90,72,0.08); border:1px solid rgba(193,90,72,0.35); }
+  .health-result.bad .health-title{ color:var(--tier3); font-weight:600; margin-bottom:8px; }
+  .health-result ul{ margin:0; padding-left:20px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ink); }
+  .health-result li{ margin-bottom:4px; }
+
+  .dbug-banner{
+    background:rgba(193,90,72,0.1); border:1px solid rgba(193,90,72,0.4); color:var(--tier3);
+    border-radius:10px; padding:9px 14px; font-size:12.5px; margin:2px 0 12px;
+  }
+  .aura-banner{
+    background:rgba(217,154,58,0.1); border:1px solid rgba(217,154,58,0.4); color:var(--tier2);
+    border-radius:10px; padding:9px 14px; font-size:12.5px; margin:2px 0 12px;
+  }
+  .ability-row{ margin:0 0 12px; }
+  .ability-label{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.08em; margin-bottom:5px;
+  }
+  .ability-text{ font-size:13px; line-height:1.5; color:var(--ink); }
+  .ability-text.passive{ color:var(--tier1); font-weight:600; }
+
+  .apk-box, .evo-box{
+    font-size:12px; line-height:1.7; color:var(--ink);
+    background:rgba(0,0,0,0.22); border:1px solid var(--line); border-radius:10px;
+    padding:12px 14px; margin-top:6px;
+  }
+  .apk-box .apk-desc{ color:var(--tier1); font-style:italic; margin-bottom:8px; display:block; }
+  .apk-stat-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; font-family:'JetBrains Mono',monospace; }
+  .apk-stat-grid .k{ color:var(--muted); font-size:10px; text-transform:uppercase; display:block; }
+  .apk-stat-grid .v{ color:var(--ink); font-size:13px; font-weight:600; }
+  .evo-level{ border-left:2px solid var(--tier2); padding:4px 0 8px 10px; margin-bottom:8px; }
+  .evo-level:last-child{ margin-bottom:0; }
+  .evo-level .evo-title{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--tier2); text-transform:uppercase; letter-spacing:.06em; margin-bottom:3px; }
+  .evo-level .evo-desc{ color:var(--ink); font-size:12.5px; }
+  .evo-level .evo-delta{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--muted); margin-top:3px; }
+  .evo-stacknote{ font-size:11px; color:var(--tier2); font-style:italic; margin-bottom:10px; }
+
+  /* ---------- COMPARE ---------- */
+  .compare-picker-row{ display:flex; align-items:center; gap:14px; margin-top:6px; }
+  .compare-picker-row select{
+    flex:1; padding:12px 14px; border-radius:12px; border:1px solid var(--line-strong);
+    background:var(--bg-card); color:var(--ink); font-family:'Space Grotesk',sans-serif; font-size:14px; outline:none;
+  }
+  .compare-picker-row select:focus{ border-color:var(--tier1); }
+  .compare-vs{ font-family:'Fraunces',serif; font-style:italic; color:var(--muted); font-size:15px; }
+  .compare-table{ width:100%; border-collapse:collapse; font-size:13.5px; margin-top:22px; }
+  .compare-table th{
+    font-family:'Fraunces',serif; font-size:16px; font-weight:600; text-align:center; padding:10px;
+    border-bottom:2px solid var(--line-strong);
+  }
+  .compare-table td{ padding:10px; border-bottom:1px solid var(--line); text-align:center; font-family:'JetBrains Mono',monospace; }
+  .compare-table td.metric-name{ font-family:'Space Grotesk',sans-serif; text-align:left; color:var(--muted); font-size:12.5px; }
+  .compare-table td.win{ color:var(--tier1); font-weight:700; }
+  .compare-table td.lose{ color:var(--ink); opacity:.75; }
+  .compare-table td.warn{ color:var(--tier3); font-weight:600; }
+  .compare-desc-row td{ font-family:'Space Grotesk',sans-serif; font-size:12px; font-style:italic; color:var(--muted); text-align:left; border-bottom:1px solid var(--line-strong); padding-bottom:14px; vertical-align:top; }
+  .compare-evo-stack{ list-style:none; margin:0; padding:0; }
+  .compare-evo-stack li{ margin-bottom:4px; }
+  .compare-evo-stack li:first-child{ opacity:.7; }
+  .compare-level-note{ font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--tier2); font-weight:400; text-transform:none; }
+  .compare-footnote{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); font-style:italic; margin-top:10px; }
+  .battlefield-toggle{ margin-bottom:0; padding-bottom:0; border-bottom:none; }
+  .battlefield-toggle h2{ font-size:16px; }
+  .battlefield-box{ margin:8px 0 26px; line-height:1.6; }
+  .bug-badge{ font-size:11px; margin-left:4px; }
+  .mana-badge{
+    font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--tier2);
+    background:rgba(217,154,58,0.12); border-radius:6px; padding:1px 6px; margin-left:5px;
+  }
+
+  .note-input{
+    width:100%; min-height:56px; margin-top:6px; padding:10px 12px; border-radius:10px;
+    border:1px solid var(--line-strong); background:var(--bg-card); color:var(--ink);
+    font-family:'Space Grotesk',sans-serif; font-size:12.5px; resize:vertical; outline:none;
+  }
+  .note-input:focus{ border-color:var(--tier1); }
+  .note-input::placeholder{ color:var(--muted); }
+
+  @media print{
+    body{ background:#fff !important; color:#111 !important; }
+    .page-nav, .lang-toggle, .eyebrow, .sub, .cheatsheet-toolbar, .health-result, footer, header h1{ display:none !important; }
+    .cheat-tier h2{ color:#111 !important; }
+    .cheat-item span, .cheat-count{ color:#555 !important; }
+    .cheat-item{ border-bottom:1px dotted #ccc; }
+    .wrap{ max-width:100%; padding:0; }
+    .cheat-grid{ columns:3; }
+  }
+
+  /* ---------- ALTAR (hero / signature) ---------- */
+  .altar{
+    background: linear-gradient(180deg, var(--bg-panel), var(--bg-card));
+    border:1px solid var(--line-strong);
+    border-radius:18px;
+    padding:28px 24px 24px;
+    margin-bottom:34px;
+    position:relative;
+    overflow:hidden;
+  }
+  .altar::before{
+    content:"";
+    position:absolute; inset:0;
+    background: repeating-linear-gradient(135deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 22px);
+    pointer-events:none;
+  }
+  .altar-title{
+    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--muted); margin-bottom:18px; text-align:center;
+  }
+  .slots{ display:flex; align-items:center; justify-content:center; gap:18px; margin-bottom:22px; flex-wrap:wrap; }
+  .slot{
+    width:96px; height:96px; border-radius:14px;
+    border:1.5px dashed var(--line-strong);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-size:30px; background:rgba(255,255,255,0.02);
+    transition:.2s; cursor:pointer; position:relative;
+  }
+  .slot.filled{ border-style:solid; border-color:var(--tier1); background:rgba(72,179,163,0.08); }
+  .slot .lbl{ font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--muted); margin-top:4px; text-transform:uppercase; letter-spacing:.05em;}
+  .plus{ font-family:'Fraunces',serif; font-size:26px; color:var(--muted); }
+  .combine-btn{
+    font-family:'JetBrains Mono', monospace; font-size:13px; letter-spacing:.08em;
+    text-transform:uppercase; padding:11px 26px; border-radius:999px;
+    border:1px solid var(--tier2); background:rgba(217,154,58,0.12); color:var(--tier2);
+    cursor:pointer; transition:.2s;
+  }
+  .combine-btn:hover{ background:var(--tier2); color:#181008; }
+  .combine-btn:disabled{ opacity:.35; cursor:not-allowed; }
+  .btn-row{ display:flex; justify-content:center; gap:10px; margin-bottom:6px; flex-wrap:wrap;}
+  .clear-btn{
+    font-family:'JetBrains Mono', monospace; font-size:12px; padding:11px 18px; border-radius:999px;
+    border:1px solid var(--line-strong); background:transparent; color:var(--muted); cursor:pointer;
+  }
+  .result{
+    min-height:38px; text-align:center; font-family:'Fraunces',serif; font-size:19px;
+    margin:6px 0 20px; transition:.2s;
+  }
+  .result .new{ color:var(--tier1); }
+  .result .known{ color:var(--muted); font-style:italic; font-size:15px; }
+  .result .fail{ color:var(--tier3); font-style:italic; font-size:15px; }
+
+  .inventory{ }
+  .inv-label{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.14em; margin-bottom:10px; text-align:center;}
+  .inv-grid{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .chip{
+    font-family:'Space Grotesk', sans-serif; font-size:13px; padding:7px 13px 7px 9px;
+    border-radius:999px; border:1px solid var(--line-strong); background:var(--bg-card);
+    cursor:pointer; display:flex; align-items:center; gap:6px; transition:.15s; user-select:none;
+  }
+  .chip:hover{ border-color:var(--tier1); transform:translateY(-1px); }
+  .chip.selected{ background:var(--tier1); color:#0d1512; border-color:var(--tier1); }
+  .progress{ text-align:center; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); margin-top:14px;}
+
+  .suggestion-box{ margin-top:16px; text-align:center; }
+  .sugg-label{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.1em; margin-bottom:8px;
+  }
+  .sugg-item{
+    display:inline-flex; align-items:center; gap:7px; padding:7px 14px; margin:0 4px 6px;
+    border-radius:999px; border:1px solid var(--line-strong); background:var(--bg-card);
+    font-size:13px; cursor:pointer; transition:.15s;
+  }
+  .sugg-item:hover{ border-color:var(--tier2); transform:translateY(-1px); }
+  .sugg-count{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--tier1); font-weight:600; }
+
+  .queue-box{ margin-top:20px; border-top:1px solid var(--line); padding-top:16px; }
+  .queue-label{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; margin-bottom:10px; text-align:center; }
+  .queue-add-row{ display:flex; gap:8px; margin-bottom:12px; }
+  .queue-add-row select{
+    flex:1; padding:9px 12px; border-radius:10px; border:1px solid var(--line-strong);
+    background:var(--bg-card); color:var(--ink); font-family:'Space Grotesk',sans-serif; font-size:13px; outline:none;
+  }
+  .queue-empty{ display:block; text-align:center; color:var(--muted); font-size:12px; font-style:italic; padding:8px 0; }
+  .queue-row{
+    display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:10px;
+    background:var(--bg-card); border:1px solid var(--line); margin-bottom:6px; font-size:13px;
+  }
+  .queue-name{ flex:1; cursor:pointer; }
+  .queue-name:hover{ color:var(--tier1); }
+  .queue-status{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); white-space:nowrap; }
+  .queue-status.have{ color:var(--tier1); }
+  .queue-status.blocked{ color:var(--tier3); }
+  .queue-craft-btn, .queue-remove-btn{
+    background:none; border:1px solid var(--line-strong); border-radius:6px; cursor:pointer;
+    padding:2px 7px; font-size:12px; color:var(--ink);
+  }
+  .queue-craft-btn:hover{ border-color:var(--tier1); }
+  .queue-remove-btn:hover{ border-color:var(--tier3); }
+
+  /* ---------- SWITCH TOGGLE (visible pill switch, used for auto-discover + spoiler mode) ---------- */
+  .switch-toggle{
+    display:flex; align-items:center; gap:11px; justify-content:center;
+    margin:2px auto 16px; padding:10px 18px; border-radius:999px; max-width:fit-content;
+    border:1px solid var(--line-strong); background:rgba(255,255,255,0.03);
+    cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--ink);
+    transition:.15s; user-select:none;
+  }
+  .switch-toggle:hover{ border-color:var(--tier1); background:rgba(255,255,255,0.05); }
+  .switch-toggle input{ position:absolute; opacity:0; width:0; height:0; }
+  .toggle-track{
+    width:38px; height:21px; border-radius:999px; background:rgba(255,255,255,0.15);
+    position:relative; flex-shrink:0; transition:.2s;
+  }
+  .toggle-thumb{
+    position:absolute; top:2.5px; left:3px; width:16px; height:16px; border-radius:50%;
+    background:var(--ink); transition:.2s;
+  }
+  .switch-toggle input:checked + .toggle-track{ background:var(--tier1); }
+  .switch-toggle input:checked + .toggle-track .toggle-thumb{ transform:translateX(17px); background:#0d1512; }
+  .switch-toggle.amber input:checked + .toggle-track{ background:var(--tier2); }
+  .switch-toggle.amber input:checked + .toggle-track .toggle-thumb{ background:#181008; }
+  .switch-toggle.red input:checked + .toggle-track{ background:var(--tier3); }
+  .switch-toggle.red input:checked + .toggle-track .toggle-thumb{ background:#1a0d0a; }
+
+  .level-input-row{ display:flex; align-items:center; gap:8px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); }
+  .level-input-row input{
+    width:56px; padding:6px 8px; border-radius:8px; border:1px solid var(--line-strong);
+    background:var(--bg-card); color:var(--tier2); font-family:'JetBrains Mono',monospace; font-size:13px;
+    text-align:center; outline:none;
+  }
+  .level-input-row input:focus{ border-color:var(--tier2); }
+
+  .card.locked{ border-color:rgba(193,90,72,0.5); border-style:dashed; opacity:.75; }
+  .card.locked .card-name{ color:var(--tier3); }
+  .chip.locked{ border-color:rgba(193,90,72,0.5); border-style:dashed; opacity:.7; }
+  .lock-badge{ font-size:11px; margin-left:3px; }
+
+  /* ---------- FIELD OPTIMIZER ---------- */
+  .field-input-row{ display:flex; gap:10px; flex-wrap:wrap; align-items:flex-start; margin-bottom:14px; position:relative; z-index:1;}
+  textarea#tableInput{
+    flex:1; min-width:240px; min-height:54px; padding:12px 14px; border-radius:12px;
+    border:1px solid var(--line-strong); background:var(--bg-card); color:var(--ink);
+    font-family:'Space Grotesk',sans-serif; font-size:13.5px; resize:vertical; outline:none;
+  }
+  textarea#tableInput:focus{ border-color:var(--tier1); }
+  .field-warnings{ font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--tier3); margin-bottom:10px; min-height:14px; text-align:center;}
+  .field-slots{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; position:relative; z-index:1;}
+  .field-slot{
+    width:88px; height:92px; border-radius:14px; border:1.5px solid var(--line-strong);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-size:22px; background:rgba(255,255,255,0.03); cursor:pointer; transition:.15s;
+    text-align:center; padding:5px;
+  }
+  .field-slot:hover{ transform:translateY(-2px); }
+  .field-slot .fname{ font-family:'JetBrains Mono',monospace; font-size:9px; margin-top:4px; text-transform:uppercase; letter-spacing:.02em; line-height:1.2;}
+  .field-slot .ftag{ font-family:'JetBrains Mono',monospace; font-size:7.5px; color:var(--muted); margin-top:2px; text-transform:none; letter-spacing:0; }
+  .field-slot.empty{ opacity:.3; cursor:default; }
+  .field-summary{ text-align:center; font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--muted); margin-bottom:8px; position:relative; z-index:1;}
+  .field-sync-row{ text-align:center; margin-top:10px; position:relative; z-index:1;}
+  .flist-tag{ color:var(--tier1); font-size:10.5px; opacity:.8; }
+
+  /* ---------- SEARCH ---------- */
+  .search-row{ margin-bottom:22px; }
+  input#search{
+    width:100%; padding:13px 16px; border-radius:12px; border:1px solid var(--line-strong);
+    background:var(--bg-card); color:var(--ink); font-family:'Space Grotesk',sans-serif; font-size:14.5px;
+    outline:none;
+  }
+  input#search::placeholder{ color:var(--muted); }
+  input#search:focus{ border-color:var(--tier1); }
+
+  /* ---------- TIER SECTIONS ---------- */
+  .tier-section{ margin-bottom:30px; }
+  .tier-head{
+    display:flex; align-items:baseline; gap:10px; margin-bottom:12px;
+    border-bottom:1px solid var(--line); padding-bottom:8px; cursor:pointer; user-select:none;
+  }
+  .tier-head:hover h2{ color:var(--tier1); }
+  .tier-dot{ width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+  .tier-head h2{ font-family:'Fraunces',serif; font-size:19px; margin:0; font-weight:600; transition:.15s; }
+  .tier-count{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); }
+
+  .card-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
+  .card{
+    background:var(--bg-card); border:1px solid var(--line); border-radius:12px;
+    padding:12px 14px; cursor:pointer; transition:.15s;
+  }
+  .card:hover{ border-color:var(--line-strong); transform:translateY(-1px); }
+  .card.active{ border-color:var(--tier2); background:rgba(217,154,58,0.06); }
+  .card-name{ font-size:14.5px; font-weight:600; display:flex; align-items:center; gap:7px; margin-bottom:4px;}
+  .card-recipe{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); line-height:1.5; }
+  .card-recipe .plus-sm{ color:var(--line-strong); }
+  .base-tag{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--tier0); }
+
+  /* ---------- DETAIL PANEL ---------- */
+  .detail{
+    position:sticky; bottom:14px; margin-top:24px;
+    background:var(--bg-panel); border:1px solid var(--line-strong); border-radius:14px;
+    padding:18px 20px; display:none; box-shadow:0 10px 40px rgba(0,0,0,0.4);
+  }
+  .detail.show{ display:block; }
+  .detail-close{ float:right; background:none; border:none; color:var(--muted); font-size:18px; cursor:pointer; }
+  .detail h3{ font-family:'Fraunces',serif; font-size:22px; margin:0 0 10px; display:flex; align-items:center; gap:8px;}
+  .detail-row{ font-size:13px; margin-bottom:6px; }
+  .detail-row .k{ color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; margin-right:8px;}
+  .used-in{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .used-in span{ background:rgba(255,255,255,0.05); border:1px solid var(--line); padding:3px 9px; border-radius:999px; font-size:12px; }
+  .used-in span.clickable{ cursor:pointer; transition:.15s; }
+  .used-in span.clickable:hover{ border-color:var(--tier2); background:rgba(217,154,58,0.12); transform:translateY(-1px); }
+
+  .recipe-chip{ cursor:pointer; border-bottom:1px dotted var(--muted); transition:.15s; }
+  .recipe-chip:hover{ color:var(--tier2); border-bottom-color:var(--tier2); }
+
+  /* ---------- CRAFT TREE ---------- */
+  .tree-toggle{
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--tier1);
+    background:none; border:1px solid var(--line-strong); border-radius:999px;
+    padding:5px 12px; cursor:pointer; margin:8px 0; display:inline-block;
+  }
+  .tree-toggle:hover{ border-color:var(--tier1); }
+  .tree-box{
+    display:none; background:rgba(0,0,0,0.22); border:1px solid var(--line); border-radius:12px;
+    padding:16px 16px 14px; margin-top:6px; max-height:340px; overflow:auto;
+  }
+  .tree-box.show{ display:block; }
+
+  .tnode{ position:relative; }
+  .tnode + .tnode{ margin-top:7px; }
+  .tchip{
+    display:inline-flex; align-items:center; gap:7px;
+    padding:6px 13px; border-radius:10px; border:1.5px solid var(--line-strong);
+    background:var(--bg-card); font-family:'Space Grotesk',sans-serif; font-size:13px;
+    cursor:pointer; transition:.15s;
+  }
+  .tchip:hover{ background:#232a35; transform:translateX(2px); }
+  .tchip.bugged{ border-style:dashed; }
+  .tnode.base .tchip{ opacity:.8; border-style:dashed; }
+  .tbase-tag{
+    font-family:'JetBrains Mono',monospace; font-size:9px; text-transform:uppercase;
+    letter-spacing:.06em; color:var(--muted); background:rgba(255,255,255,0.06);
+    padding:2px 6px; border-radius:6px;
+  }
+  .tchildren{
+    margin-left:17px; padding-left:18px; margin-top:7px;
+    border-left:2px solid var(--line); display:flex; flex-direction:column; gap:7px;
+  }
+  .tchildren .tnode::before{
+    content:""; position:absolute; left:-18px; top:15px; width:16px; height:2px; background:var(--line);
+  }
+  .talt{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--tier2);
+    font-style:italic; margin-top:5px; margin-left:2px;
+  }
+  .tree-box.plain-list{ font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.9; }
+  .tree-box.plain-list .flist-item{ display:block; color:var(--muted); }
+
+  /* ---------- CRAFT PATH ---------- */
+  .path-box{
+    display:none; margin-top:10px; padding:12px 14px; border-radius:10px;
+    background:rgba(217,154,58,0.07); border:1px solid rgba(217,154,58,0.3); font-size:13px;
+  }
+  .path-box.show{ display:block; }
+  .path-box ol{ margin:6px 0 10px; padding-left:20px; }
+  .path-box li{ margin-bottom:4px; font-family:'JetBrains Mono',monospace; font-size:12px; }
+  .path-box .none{ color:var(--muted); font-style:italic; }
+  .auto-craft-btn{
+    font-family:'JetBrains Mono',monospace; font-size:11.5px; padding:7px 14px; border-radius:999px;
+    border:1px solid var(--tier1); background:rgba(72,179,163,0.12); color:var(--tier1); cursor:pointer;
+  }
+  .auto-craft-btn:hover{ background:var(--tier1); color:#0d1512; }
+
+  /* ---------- SPOILER MASKING ---------- */
+  .options-row{ display:flex; align-items:center; justify-content:center; margin:-6px 0 16px; }
+  .card.masked{ opacity:.55; cursor:default; }
+  .card.masked:hover{ transform:none; border-color:var(--line); }
+  .card.masked .card-name, .card.masked .card-recipe{ filter:blur(3.5px); user-select:none; }
+
+  footer{ text-align:center; margin-top:40px; color:var(--muted); font-size:11.5px; font-family:'JetBrains Mono',monospace; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow" id="eyebrowText">Patch 1.5 · Temmuz 2026 Overhaul</div>
+    <h1>Infinite Crafter <em>(TD)</em></h1>
+    <p class="sub" id="subText">4 temel elementten Mjolnir'e kadar tüm bilinen kombinasyonlar. Tier'e göre gruplanmış, alfabetik sıralı — ve aşağıdaki sunakta gerçekten craft edebilirsin.</p>
+    <div class="lang-toggle">
+      <button data-lang="tr" class="active" onclick="setLang('tr')">TR</button>
+      <button data-lang="en" onclick="setLang('en')">EN</button>
+    </div>
+    <div class="page-nav">
+      <button class="page-nav-btn active" data-page="grimoire" onclick="showPage('grimoire')" id="navGrimoire">📖 Grimoire</button>
+      <button class="page-nav-btn" data-page="priority" onclick="showPage('priority')" id="navPriority">🎯 Memorize Önceliği</button>
+      <button class="page-nav-btn" data-page="cheatsheet" onclick="showPage('cheatsheet')" id="navCheatsheet">📋 Cheat Sheet</button>
+      <button class="page-nav-btn" data-page="compare" onclick="showPage('compare')" id="navCompare">⚖️ Kıyasla</button>
+    </div>
+  </header>
+
+  <div id="pageGrimoire" class="page">
+
+  <div class="priority-tier-head battlefield-toggle" onclick="toggleBattlefieldInfo()">
+    <span class="tier-chevron" id="battlefieldChevron">▸</span>
+    <h2 id="battlefieldTitle">🗺️ Battlefield Nasıl Çalışıyor?</h2>
+  </div>
+  <div class="dbug-banner battlefield-box" id="battlefieldBox" style="display:none; color:var(--ink); border-color:var(--line-strong); background:var(--bg-panel);"></div>
+
+  <div class="altar">
+    <div class="altar-title" id="altarTitleText">⚗ Crafting Altarı</div>
+    <div class="slots">
+      <div class="slot" id="slotA" onclick="clearSlot(0)"><span class="ic">?</span><span class="lbl">slot 1</span></div>
+      <div class="plus">+</div>
+      <div class="slot" id="slotB" onclick="clearSlot(1)"><span class="ic">?</span><span class="lbl">slot 2</span></div>
+    </div>
+    <div class="btn-row">
+      <button class="combine-btn" id="combineBtn" onclick="doCombine()" disabled>Combine</button>
+      <button class="clear-btn" id="randomBtn" onclick="randomTry()">🎲 Rastgele dene</button>
+      <button class="clear-btn" id="clearBtn" onclick="resetAltar()">Temizle</button>
+      <button class="clear-btn" id="resetInvBtn" onclick="resetInventory()">Envanteri sıfırla</button>
+    </div>
+    <div class="result" id="result"></div>
+    <label class="switch-toggle">
+      <input type="checkbox" id="autoDiscoverMode" onchange="toggleAutoDiscover()">
+      <span class="toggle-track"><span class="toggle-thumb"></span></span>
+      <span id="autoDiscoverLabelText">⚡ Otomatik keşfet (tüm elementleri hemen aç)</span>
+    </label>
+    <div class="inventory">
+      <div class="inv-label" id="invLabelText">Envanterin (tıkla → slota koy)</div>
+      <div class="inv-grid" id="invGrid"></div>
+      <div class="progress" id="progress"></div>
+      <div class="suggestion-box" id="suggestionBox"></div>
+    </div>
+
+    <div class="queue-box">
+      <div class="queue-label" id="queueLabelText">🎯 Hedef Kuyruğu</div>
+      <div class="queue-add-row">
+        <select id="queueSelect" onfocus="populateQueueSelect()"></select>
+        <button class="clear-btn" onclick="addToQueue()" id="queueAddBtn">+ Ekle</button>
+      </div>
+      <div id="queueList"></div>
+    </div>
+  </div>
+
+  <div class="altar">
+    <div class="altar-title" id="fieldTitleText">🛡 Saha Optimizasyonu · maksimum 5 birim</div>
+    <div class="field-input-row">
+      <textarea id="tableInput" placeholder="Crafting table'ındaki elementleri yaz, virgülle ayır — örn: fire, water, stone, glass, lightning"></textarea>
+      <button class="combine-btn" id="calcFieldBtn" onclick="calcField()">Optimal 5'i hesapla</button>
+    </div>
+    <div class="field-warnings" id="fieldWarnings"></div>
+    <div class="field-slots" id="fieldSlots">
+      <div class="field-slot empty"><span>—</span></div>
+      <div class="field-slot empty"><span>—</span></div>
+      <div class="field-slot empty"><span>—</span></div>
+      <div class="field-slot empty"><span>—</span></div>
+      <div class="field-slot empty"><span>—</span></div>
+    </div>
+    <div class="field-summary" id="fieldSummary">Table'ını yaz ve hesapla — elindeki elementlerden üretilebilecek en yüksek tier'li 5 birimi bulur.</div>
+    <button class="tree-toggle" id="fieldListToggle" onclick="toggleReachableList()" style="display:none;">📜 Ulaşılabilir tüm elementleri göster</button>
+    <div class="tree-box plain-list" id="fieldReachableList"></div>
+    <div class="field-sync-row" id="fieldSyncRow" style="display:none;">
+      <button class="clear-btn" id="syncBtn" onclick="syncTableToInventory()">⇪ Bu tabloyu Crafting Altarı envanterine yükle</button>
+    </div>
+  </div>
+
+  <div class="search-row">
+    <input id="search" type="text" placeholder="Element ara… (örn. lightning, sea, vortex)" oninput="renderBrowser()">
+  </div>
+
+  <div class="options-row">
+    <label class="switch-toggle amber">
+      <input type="checkbox" id="spoilerMode" onchange="renderBrowser()">
+      <span class="toggle-track"><span class="toggle-thumb"></span></span>
+      <span id="spoilerLabelText">Sadece keşfettiklerimi göster (spoiler modu)</span>
+    </label>
+    <label class="switch-toggle red">
+      <input type="checkbox" id="lockMode" onchange="toggleLockMode()">
+      <span class="toggle-track"><span class="toggle-thumb"></span></span>
+      <span id="lockModeLabelText">🔒 Lock modu (tıkla kilitle/aç)</span>
+    </label>
+    <div class="level-input-row">
+      <span id="playerLevelLabel">⭐ Seviyen</span>
+      <input type="number" id="playerLevelInput" min="1" max="96" value="16" onchange="setPlayerLevel(this.value)">
+    </div>
+  </div>
+
+  <div id="browser"></div>
+
+  <div class="detail" id="detail">
+    <button class="detail-close" onclick="closeDetail()">✕</button>
+    <h3 id="dName"></h3>
+    <div class="dbug-banner" id="dBug" style="display:none;"></div>
+    <div class="detail-row"><span class="k" id="detailTierLabel">Tier</span><span id="dTier"></span></div>
+    <div class="detail-row"><span class="k" id="detailManaLabel">Mana</span><span id="dMana"></span></div>
+    <div class="detail-row" id="dRoleRow" style="display:none;"><span class="k" id="detailRoleLabel">Role</span><span id="dRole"></span></div>
+    <button class="tree-toggle" id="apkToggleBtn" onclick="toggleApkStats()" style="display:none;">📊 Gerçek Oyun Verisi (APK)</button>
+    <div class="tree-box apk-box" id="dApk"></div>
+    <button class="tree-toggle" id="evoToggleBtn" onclick="toggleEvolutions()" style="display:none;">⬆️ Evolutionlar</button>
+    <div class="tree-box evo-box" id="dEvo"></div>
+    <div class="ability-row" id="dActiveRow" style="display:none;">
+      <div class="ability-label" id="activeLabelText">⚔️ Aktif Yetenek</div>
+      <div class="ability-text" id="dActive"></div>
+    </div>
+    <div class="ability-row" id="dPassiveRow" style="display:none;">
+      <div class="ability-label" id="passiveLabelText">🛡️ Pasif</div>
+      <div class="ability-text passive" id="dPassive"></div>
+    </div>
+    <div class="detail-row" id="dRecipeRow"><span class="k" id="detailRecipeLabel">Recipe</span><span id="dRecipe"></span></div>
+    <div class="detail-row"><span class="k" id="detailUsedInLabel">Kullanılıyor</span></div>
+    <div class="used-in" id="dUsedIn"></div>
+
+    <button class="tree-toggle" id="treeToggleBtn" onclick="toggleTree()">🌳 Craft tree'yi göster</button>
+    <div class="tree-box" id="dTree"></div>
+
+    <div class="detail-row" style="margin-top:10px;">
+      <button class="tree-toggle" id="howToCraftBtn" onclick="showCraftPath()">🧭 Nasıl craftlarım?</button>
+    </div>
+    <div class="path-box" id="dPath"></div>
+
+    <div class="detail-row" style="margin-top:10px;">
+      <span class="k" id="notesLabel">📝 Not</span>
+    </div>
+    <textarea id="dNoteInput" class="note-input" placeholder="Bu element hakkında kendi gözlemlerin... (ör: AoE değil single target)" oninput="saveNote()"></textarea>
+  </div>
+
+  </div><!-- /pageGrimoire -->
+
+  <div id="pagePriority" class="page" style="display:none;">
+    <div class="priority-intro">
+      <p id="priorityIntroText">Her turda 3 rastgele element geliyor — çoğunlukla 4 temel elementten, ama "memorize" mekaniğiyle diğer elementlerin de gelme ihtimali var (tier yükseldikçe bu ihtimal ciddi düşüyor). Aşağıda her tier için, elementleri <b>hangisini önce memorize etmelisin</b> sırasına göre listeledim.</p>
+      <div class="priority-legend">
+        <span><b id="legendVersLabel">Çok yönlülük</b> <span id="legendVersDesc">— kaç farklı recipe'de ingredient olarak kullanılıyor</span></span>
+        <span><b id="legendReachLabel">Üst tier'e açılım</b> <span id="legendReachDesc">— bunlardan kaçı kendinden YÜKSEK tier'e ait</span></span>
+        <span><b id="legendCostLabel">Maliyet</b> <span id="legendCostDesc">— sıfırdan craftlamak için gereken toplam temel element sayısı</span></span>
+      </div>
+      <div class="mode-toggle">
+        <button class="mode-btn priority-mode-btn active" data-mode="efficiency" onclick="setPriorityMode('efficiency')" id="modeEfficiency">⚡ Verimlilik</button>
+        <button class="mode-btn priority-mode-btn" data-mode="value" onclick="setPriorityMode('value')" id="modeValue">💎 Memorize Değeri</button>
+        <button class="mode-btn priority-mode-btn" data-mode="combat" onclick="setPriorityMode('combat')" id="modeCombat">⚔️ Savaş Gücü</button>
+      </div>
+      <p class="mode-explain" id="modeExplainText">Verimlilik: ucuz + çok yönlü + üst tier açan elementleri önce öner (erken oyunda en hızlı ilerleme). Memorize Değeri: pahalı ama çok kullanılan elementleri öne çıkarır (memorize etmenin asıl kazancı, tekrar tekrar üretme zahmetinden kurtarması).</p>
+
+      <div class="mode-toggle" style="margin-top:14px;">
+        <button class="mode-btn view-btn active" data-view="byTier" onclick="setViewMode('byTier')" id="viewByTier">📑 Tier Bazlı</button>
+        <button class="mode-btn view-btn" data-view="global" onclick="setViewMode('global')" id="viewGlobal">🌐 Global Sıralama</button>
+      </div>
+
+      <div class="tier-filter-row" id="tierFilterRow" style="display:none;">
+        <button class="chip-filter active" data-tier="all" onclick="setGlobalTierFilter('all')" id="filterAll">Hepsi</button>
+        <button class="chip-filter" data-tier="1" onclick="setGlobalTierFilter('1')">T1</button>
+        <button class="chip-filter" data-tier="2" onclick="setGlobalTierFilter('2')">T2</button>
+        <button class="chip-filter" data-tier="3" onclick="setGlobalTierFilter('3')">T3</button>
+        <button class="chip-filter" data-tier="4" onclick="setGlobalTierFilter('4')">T4</button>
+        <button class="chip-filter" data-tier="5" onclick="setGlobalTierFilter('5')">T5</button>
+      </div>
+
+      <div class="tier-collapse-row" id="tierCollapseRow">
+        <button class="clear-btn" onclick="expandAllTiers()" id="expandAllBtn">▾ Tümünü Aç</button>
+        <button class="clear-btn" onclick="collapseAllTiers()" id="collapseAllBtn">▸ Tümünü Kapat</button>
+      </div>
+    </div>
+    <div id="priorityTables"></div>
+  </div><!-- /pagePriority -->
+
+  <div id="pageCheatsheet" class="page" style="display:none;">
+    <div class="priority-intro cheatsheet-toolbar">
+      <p id="cheatIntroText">Tüm elementlerin tek sayfalık, yazdırılabilir referansı — maç sırasında telefonda açık tutmak ya da PDF olarak kaydetmek için.</p>
+      <div class="mode-toggle">
+        <button class="mode-btn" onclick="window.print()" id="printBtn">🖨️ Yazdır / PDF Kaydet</button>
+        <button class="mode-btn" onclick="downloadCheatSheetTxt()" id="downloadTxtBtn">⬇️ .txt indir</button>
+        <button class="mode-btn" onclick="showHealthCheck()" id="healthCheckBtn">🩺 Veri Sağlık Kontrolü</button>
+      </div>
+    </div>
+    <div class="health-result" id="healthCheckResult"></div>
+    <div id="cheatSheetContent"></div>
+  </div><!-- /pageCheatsheet -->
+
+  <div id="pageCompare" class="page" style="display:none;">
+    <div class="priority-intro">
+      <p id="compareIntroText">İki elementi gerçek APK verisiyle (mana, damage, cooldown, DPS, evolution sayısı) yan yana karşılaştır.</p>
+      <div class="compare-picker-row">
+        <select id="compareA" onchange="renderCompare()"></select>
+        <span class="compare-vs">VS</span>
+        <select id="compareB" onchange="renderCompare()"></select>
+      </div>
+      <div class="mode-toggle" style="margin-top:14px;">
+        <button class="mode-btn compare-level-btn active" data-level="base" onclick="setCompareLevel('base')" id="levelBaseBtn">🔹 Base Seviye</button>
+        <button class="mode-btn compare-level-btn" data-level="max" onclick="setCompareLevel('max')" id="levelMaxBtn">⬆️ Max Evolution</button>
+      </div>
+    </div>
+    <div id="compareTable"></div>
+  </div><!-- /pageCompare -->
+
+  <footer id="footerText">reddit.com/r/TowerDefense yorumlarından derlenen v1.5 element listesi · Infinite Crafter (TD)</footer>
+</div>
+
+<script>
+// ---------- DATA ----------
+// each element: tier (0 = base), recipes: array of [ingA, ingB] (order-insensitive)
+const RAW = {
+  fire:{tier:0,recipes:[]}, water:{tier:0,recipes:[]}, earth:{tier:0,recipes:[]}, wind:{tier:0,recipes:[]},
+
+  bacteria:{tier:1,recipes:[["dust","water"]]},
+  blaze:{tier:1,recipes:[["fire","fire"]]},
+  drip:{tier:1,recipes:[["water","water"]]},
+  dust:{tier:1,recipes:[["wind","earth"]]},
+  flame:{tier:1,recipes:[["fire","wind"]]},
+  glass:{tier:1,recipes:[["sand","fire"]]},
+  gunpowder:{tier:1,recipes:[["dust","fire"]]},
+  gust:{tier:1,recipes:[["wind","wind"]]},
+  ice:{tier:1,recipes:[["water","snow"]]},
+  metal:{tier:1,recipes:[["fire","earth"]]},
+  mist:{tier:1,recipes:[["ice","fire"]]},
+  mud:{tier:1,recipes:[["earth","water"]]},
+  sand:{tier:1,recipes:[["dust","earth"]]},
+  spike:{tier:1,recipes:[["earth","stone"]]},
+  spire:{tier:1,recipes:[["fire","spike"]]},
+  sprout:{tier:1,recipes:[["water","mud"]]},
+  snow:{tier:1,recipes:[["water","wind"]]},
+  snowball:{tier:1,recipes:[["snow","wind"]]},
+  steam:{tier:1,recipes:[["fire","water"]]},
+  stone:{tier:1,recipes:[["earth","earth"]]},
+  wave:{tier:1,recipes:[["gust","water"]]},
+  whoosh:{tier:1,recipes:[["gust","wind"]]},
+
+  anvil:{tier:2,recipes:[["metal","metal"]]},
+  arrow:{tier:2,recipes:[["spike","vine"]]},
+  avalanche:{tier:2,recipes:[["snowball","snowball"]]},
+  blade:{tier:2,recipes:[["metal","whoosh"]]},
+  bomb:{tier:2,recipes:[["brick","gunpowder"]]},
+  bottle:{tier:2,recipes:[["glass","blaze"]]},
+  boulder:{tier:2,recipes:[["stone","stone"]]},
+  brick:{tier:2,recipes:[["blaze","mud"]]},
+  cactus:{tier:2,recipes:[["vine","sand"]]},
+  chain:{tier:2,recipes:[["vine","metal"]]},
+  cloud:{tier:2,recipes:[["steam","mist"],["gust","mist"]]},
+  desert:{tier:2,recipes:[["sand","gust"]]},
+  fireball:{tier:2,recipes:[["blaze","blaze"]]},
+  firewall:{tier:2,recipes:[["flame","wall"]]},
+  geyser:{tier:2,recipes:[["spike","steam"]]},
+  icicle:{tier:2,recipes:[["ice","spike"]]},
+  inferno:{tier:2,recipes:[["fireball","flame"]]},
+  landmine:{tier:2,recipes:[["bomb","spike_field"]]},
+  lava:{tier:2,recipes:[["stone","blaze"]]},
+  lightning:{tier:2,recipes:[["cloud","metal"]]},
+  molotov:{tier:2,recipes:[["bottle","fireball"]]},
+  obsidian:{tier:2,recipes:[["drip","lava"]]},
+  rain:{tier:2,recipes:[["cloud","drip"]]},
+  sea:{tier:2,recipes:[["waterfall","drip"]]},
+  shotgun:{tier:2,recipes:[["gunpowder","metal"]]},
+  snowfall:{tier:2,recipes:[["snow","rain"]]},
+  spike_field:{name:"Spike Field",tier:2,recipes:[["spike","spike"]]},
+  stonewall:{tier:2,recipes:[["stone","mud"]]},
+  sun:{tier:2,recipes:[["inferno","stone"]]},
+  time:{tier:2,recipes:[["glass","sand"]]},
+  twister:{tier:2,recipes:[["gust","whoosh"]]},
+  plague:{tier:2,recipes:[["bacteria","gust"]]},
+  quake:{tier:2,recipes:[["spike","wave"]]},
+  waterfall:{tier:2,recipes:[["drip","drip"]]},
+  wood:{tier:2,recipes:[["water","vine"]]},
+  wall:{tier:2,recipes:[["brick","mud"]]},
+  vine:{tier:2,recipes:[["sprout","drip"]]},
+  volcano:{tier:2,recipes:[["geyser","lava"]]},
+
+  barricade:{tier:3,recipes:[["wood","stonewall"]]},
+  crater:{tier:3,recipes:[["meteor","earth"]]},
+  excalibur:{tier:3,recipes:[["stone","sword"]]},
+  fort:{tier:3,recipes:[["wall","wall"]]},
+  hammer:{tier:3,recipes:[["anvil","wood"]]},
+  hellfire:{tier:3,recipes:[["inferno","fireball"]]},
+  iceberg:{tier:3,recipes:[["sea","icicle"]]},
+  island:{tier:3,recipes:[["sea","earth"]]},
+  katana:{tier:3,recipes:[["whoosh","sword"]]},
+  laser:{tier:3,recipes:[["sun","glass"]]},
+  logs:{tier:3,recipes:[["wood","wood"]]},
+  meteor:{tier:3,recipes:[["fireball","boulder"]]},
+  moat:{tier:3,recipes:[["sea","wall"]]},
+  plating:{tier:3,recipes:[["metal","wall"]]},
+  rainbow:{tier:3,recipes:[["sun","cloud"]]},
+  shark:{tier:3,recipes:[["fireball","sea"]]},
+  storm:{tier:3,recipes:[["rain","lightning"]]},
+  sword:{tier:3,recipes:[["anvil","blade"]]},
+  tornado:{tier:3,recipes:[["twister","storm"]]},
+  tsunami:{tier:3,recipes:[["sea","quake"]]},
+  vortex:{tier:3,recipes:[["twister","sea"]]},
+  zap:{tier:3,recipes:[["lightning","chain"]]},
+
+  earthquake:{tier:4,recipes:[["quake","tsunami"]]},
+  firenado:{tier:4,recipes:[["tornado","blaze"]]},
+  warhammer:{tier:4,recipes:[["hammer","hammer"]]},
+  stormzap:{tier:4,recipes:[["storm","zap"]],name:"Zapstorm"},
+
+  mjolnir:{tier:5,recipes:[["warhammer","stormzap"]]},
+};
+
+const EMOJI = {
+  fire:"🔥",water:"💧",earth:"🌍",wind:"🌬️",
+  bacteria:"🦠",blaze:"🔥",drip:"💧",dust:"🌫️",flame:"🔥",glass:"🪟",gunpowder:"🧨",gust:"💨",
+  ice:"🧊",metal:"⚙️",mist:"🌁",mud:"🟫",sand:"🏖️",spike:"📍",spire:"🗼",sprout:"🌱",snow:"❄️",
+  snowball:"⛄",steam:"♨️",stone:"🪨",wave:"🌊",whoosh:"💨",
+  anvil:"⚒️",arrow:"🏹",avalanche:"🏔️",blade:"🗡️",bomb:"💣",bottle:"🍾",boulder:"🪨",brick:"🧱",
+  cactus:"🌵",chain:"⛓️",cloud:"☁️",desert:"🏜️",fireball:"🔥",firewall:"🧱",geyser:"⛲",icicle:"🧊",
+  inferno:"🔥",landmine:"💥",lava:"🌋",lightning:"⚡",molotov:"🍾",obsidian:"⬛",rain:"🌧️",sea:"🌊",
+  iceberg:"🧊",
+  island:"🏝️",
+  shotgun:"🔫",spike_field:"📍",stonewall:"🧱",sun:"☀️",time:"⏳",twister:"🌪️",plague:"☠️",quake:"〰️",
+  snowfall:"🌨️",
+  waterfall:"💦",wood:"🪵",wall:"🧱",vine:"🌿",volcano:"🌋",
+  barricade:"🚧",crater:"🕳️",excalibur:"⚔️",fort:"🏰",hammer:"🔨",hellfire:"🔥",katana:"🗡️",laser:"✨",
+  logs:"🪵",meteor:"☄️",moat:"🌊",plating:"🛡️",rainbow:"🌈",shark:"🦈",storm:"⛈️",sword:"⚔️",
+  tornado:"🌪️",tsunami:"🌊",vortex:"🌀",zap:"⚡",
+  earthquake:"🌍",firenado:"🌪️",warhammer:"🔨",stormzap:"⚡",
+  mjolnir:"🔨"
+};
+
+const TIER_COLORS = {0:"var(--tier0)",1:"var(--tier1)",2:"var(--tier2)",3:"var(--tier3)",4:"var(--tier4)",5:"var(--tier5)"};
+
+// known v1.5 bugs reported by the community — 'recipe' = the listed formula doesn't actually craft it right now;
+// 'summon' = it crafts fine, but the resulting unit won't summon onto the field.
+const BUGS = {
+  crater:    { type:"recipe", tr:"v1.5: Bu formülle (Meteor + Earth) craft edilemiyor — bug.", en:"v1.5: Doesn't craft with this formula (Meteor + Earth) — bugged." },
+  excalibur: { type:"recipe", tr:"v1.5: Bu formülle (Stone + Sword) craft edilemiyor — bug.", en:"v1.5: Doesn't craft with this formula (Stone + Sword) — bugged." },
+  firenado:  { type:"summon", tr:"v1.5: Craftlanabiliyor ama sahaya summon olmuyor — bug.", en:"v1.5: Craftable, but won't summon onto the field — bugged." },
+};
+
+// mana cost to field each element (as reported by the player). Base elements always cost 0.
+// Not exhaustive — only what's been unlocked/reported so far.
+const MANA = {
+// authoritative values extracted directly from the game APK (v1.5) — supersedes earlier player-estimated values
+  anvil: 2,
+  arrow: 3,
+  avalanche: 5,
+  bacteria: 2,
+  barricade: 3,
+  blade: 3,
+  blaze: 2,
+  bomb: 3,
+  bottle: 3,
+  boulder: 3,
+  brick: 3,
+  cactus: 3,
+  chain: 3,
+  cloud: 0,
+  crater: 7,
+  desert: 2,
+  drip: 1,
+  dust: 2,
+  earth: 0,
+  earthquake: 6,
+  excalibur: 8,
+  fire: 0,
+  fireball: 4,
+  firenado: 8,
+  firewall: 4,
+  flame: 2,
+  fort: 5,
+  geyser: 3,
+  glass: 2,
+  gunpowder: 2,
+  gust: 1,
+  hammer: 2,
+  hellfire: 5,
+  ice: 2,
+  iceberg: 3,
+  icicle: 2,
+  inferno: 3,
+  island: 4,
+  katana: 4,
+  landmine: 4,
+  laser: 3,
+  lava: 3,
+  lightning: 2,
+  logs: 6,
+  metal: 2,
+  meteor: 6,
+  mist: 2,
+  mjolnir: 10,
+  moat: 5,
+  molotov: 6,
+  mud: 1,
+  obsidian: 3,
+  plague: 2,
+  plating: 3,
+  quake: 3,
+  rain: 3,
+  rainbow: 4,
+  sand: 1,
+  sea: 3,
+  shark: 3,
+  shotgun: 4,
+  snow: 1,
+  snowball: 2,
+  snowfall: 4,
+  spike: 1,
+  spike_field: 2,
+  spire: 3,
+  sprout: 3,
+  steam: 2,
+  stone: 1,
+  stonewall: 2,
+  storm: 6,
+  stormzap: 7,
+  sun: 4,
+  sword: 4,
+  time: 2,
+  tornado: 6,
+  tsunami: 8,
+  twister: 3,
+  vine: 4,
+  volcano: 4,
+  vortex: 4,
+  wall: 3,
+  warhammer: 6,
+  water: 0,
+  waterfall: 2,
+  wave: 2,
+  whoosh: 1,
+  wind: 0,
+  wood: 3,
+  zap: 3,
+};
+
+
+
+// mana values reported for elements we don't have full recipe/tier data for yet
+const PENDING_MANA = {
+// empty now — full mana data available from APK extraction (see MANA + APK_STATS)
+};
+
+// core resource-mechanic constants, as reported by the player
+const GAME_CONSTANTS = {
+  startMana: 9, startSlots: 2, maxSlots: 5, manaPerWave: 1, wavesPerChapter: 10, maxGoldStarLevel: 96,
+};
+
+// gold-star level gates (player-reported): the level at which each element unlocks.
+// you gain gold-star XP by memorizing elements and upgrading them; leveling up unlocks new elements.
+const LEVEL_GATES = {
+  sprout: 3, gunpowder: 5, mist: 7, time: 9, plague: 11, spike_field: 13, island: 15, moat: 17,
+  laser: 21, rainbow: 23, earthquake: 27, barricade: 29, cactus: 31, plating: 33,
+};
+
+// two more reported gates (sandstorm lv19, sniper lv25) — these aren't in the Grimoire yet
+// since we have no recipe/tier data for them. Tracked here so nothing gets lost once they're added.
+const PENDING_LEVEL_GATES = { sandstorm: 19, sniper: 25 };
+
+// how the battlefield itself is laid out (player-reported)
+const BATTLEFIELD_INFO = {
+  tr:"Ekran dikey (mobil oyun). Yatayda 5 slot var, elementleri oraya koyuyorsun. Dikeyde düşmanlar ekranın en üstünden 'base'e (senin canına) kadar ilerliyor. Slotların gerisinde, savaşa sürmediğin elementleri sakladığın depo alanı var. Her elementin kendi hasarı ve cooldown'u var — bir kez summonlanan element sahada kalıcı değil, cooldown'una göre tekrar tekrar summonlanıyor. Pasif özellikler farklı çalışıyor: bir element sahada olmasa bile (satılmadığı ya da başka bir elementle birleştirilmediği sürece) etkisi işlemeye devam ediyor. Ama iki element birleşip yeni bir element olduğunda (örn. Fire + Earth → Metal), eski ikisinin pasifleri değil sadece yeni elementin (Metal'in) pasifi işler.",
+  en:"The screen is vertical (mobile game). There are 5 horizontal slots where you place elements. Vertically, enemies advance from the top of the screen down to your 'base' (your health). Behind the slots is a storage area for elements you're not actively fielding. Every element has its own damage and cooldown — a summoned element doesn't stay on the field permanently, it re-summons on its cooldown. Passives work differently: an element's passive keeps working even while it's sitting in storage (as long as it hasn't been sold or merged into something else). But once two elements combine into a new one (e.g. Fire + Earth → Metal), only the new element's (Metal's) passive applies — the two originals' passives stop."
+};
+
+// passive-effect categories, so every element's passive can be shown as "+X% <label>" in both languages
+const PASSIVE_TYPES = {
+  baseHp:         { tr:"Base HP artışı",        en:"Base HP increase" },
+  cdReduction:    { tr:"Cooldown düşüşü",       en:"Cooldown reduction" },
+  globalDamage:   { tr:"Global hasar artışı",   en:"Global damage increase" },
+  critChance:     { tr:"Kritik şansı artışı",   en:"Crit chance increase" },
+  critDamage:     { tr:"Kritik hasarı artışı",  en:"Crit damage increase" },
+  freezeDuration: { tr:"Dondurma süresi artışı",en:"Freeze duration increase" },
+  burnDuration:   { tr:"Yanma süresi artışı",   en:"Burn duration increase" },
+  burnDamage:     { tr:"Yanma hasarı artışı",   en:"Burn damage increase" },
+  currencyChance: { tr:"Ekstra para şansı",     en:"Extra currency chance" },
+};
+
+// every unlocked element's in-battle active ability + passive (player-reported).
+// passive: {type, value} — type keys into PASSIVE_TYPES above. passive: null = not reported yet.
+const APK_STATS = {"earth":{"base":{"damage":11,"cooldown":3.5,"range":25,"passive_cooldown":0,"tick_rate":0,"mana_cost":0,"sell_price":1,"description":"Earth bursts from below pushing back and damaging random enemies."},"upgrades":[]},"fire":{"base":{"damage":8,"cooldown":2.75,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":0,"sell_price":1,"description":"Small fire is shot at the closest enemy"},"upgrades":[]},"water":{"base":{"damage":6,"cooldown":2,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":0,"sell_price":1,"description":"Water drops from above onto a random enemy."},"upgrades":[]},"wind":{"base":{"damage":6,"cooldown":2,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":0,"sell_price":1,"description":"Wind blows sideways pushing and damaging a random enemy."},"upgrades":[]},"bacteria":{"base":{"damage":3,"cooldown":5,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":2,"sell_price":4,"description":"Random enemy is hit by a damaging infection that inflicts serious confusion."},"upgrades":[{"damage":4,"cooldown":4.6,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":2,"sell_price":4,"description":"+25% chance to spread to nearby enemies if it kills.","level":1},{"damage":5,"cooldown":4,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":2,"sell_price":4,"description":"Affected enemy will attack nearby enemies","level":2}]},"blaze":{"base":{"damage":10,"cooldown":2.75,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":3,"description":"Fiery projectile that burns the closest enemy."},"upgrades":[{"damage":12,"cooldown":2.35,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":3,"description":"+50% burn damage","level":1}]},"drip":{"base":{"damage":5,"cooldown":1.8,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":1,"sell_price":3,"description":"Water drops fast onto the lowest HP enemy."},"upgrades":[{"damage":6,"cooldown":1.6,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":1,"sell_price":3,"description":"+20% chance to critical hit enemies.","level":1}]},"dust":{"base":{"damage":3,"cooldown":2.6,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":2,"sell_price":3,"description":"Randomly appearing cloud that has 30% chance of confusing enemies within."},"upgrades":[{"damage":4,"cooldown":2.2,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":2,"sell_price":3,"description":"+25% dust cloud size.","level":1}]},"flame":{"base":{"damage":5,"cooldown":3,"range":30,"passive_cooldown":3,"tick_rate":1,"mana_cost":2,"sell_price":3,"description":"Close range flame that fans and burns enemies."},"upgrades":[{"damage":6,"cooldown":3,"range":30,"passive_cooldown":3,"tick_rate":1,"mana_cost":2,"sell_price":3,"description":"+50% burn damage.","level":1}]},"glass":{"base":{"damage":11,"cooldown":3.2,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":5,"description":"Shard targets the closest enemy and pierces through."},"upgrades":[{"damage":13,"cooldown":3,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":5,"description":"Causes pierced enemies to bleed.","level":1},{"damage":15,"cooldown":2.6,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":5,"description":"+5% critical hit chance.","level":2},{"damage":18,"cooldown":2.2,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":5,"description":"+10% damage for each pierced enemy.","level":3}]},"gunpowder":{"base":{"damage":7,"cooldown":3.25,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":2,"sell_price":4,"description":"Gunpowders appear randomly and explode if touched by a burning enemy."},"upgrades":[{"damage":9,"cooldown":3.15,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":2,"sell_price":4,"description":"+50% confusion duration.","level":1},{"damage":11,"cooldown":2.95,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":2,"sell_price":4,"description":"+50% explosion damage.","level":2}]},"gust":{"base":{"damage":6,"cooldown":2,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":1,"sell_price":3,"description":"Pushes a random enemy with 20% chance to freeze."},"upgrades":[{"damage":8,"cooldown":1.8,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":1,"sell_price":3,"description":"+20% freeze chance.","level":1}]},"ice":{"base":{"damage":11,"cooldown":2.35,"range":25,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":4,"description":"Falls upon the closest enemy with 30% chance to freeze."},"upgrades":[{"damage":13,"cooldown":2.15,"range":25,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":4,"description":"+40% freeze effect duration.","level":1},{"damage":16,"cooldown":1.95,"range":25,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":4,"description":"+5% critical chance.","level":2}]},"metal":{"base":{"damage":21,"cooldown":3.4,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":3,"description":"Heavy metal bar is hurled at the closest enemy."},"upgrades":[{"damage":25,"cooldown":3.2,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":3,"description":"+30% chance to stun enemies.","level":1}]},"mist":{"base":{"damage":2,"cooldown":0,"range":30,"passive_cooldown":1,"tick_rate":1,"mana_cost":2,"sell_price":5,"description":"Misty area at the middle of the battlefield with a chance to confuse."},"upgrades":[{"damage":3,"cooldown":0,"range":30,"passive_cooldown":1,"tick_rate":1,"mana_cost":2,"sell_price":5,"description":"+40% mist covered area.","level":1},{"damage":4,"cooldown":0,"range":30,"passive_cooldown":1,"tick_rate":1,"mana_cost":2,"sell_price":5,"description":"+100% confusion effect duration.","level":2},{"damage":5,"cooldown":0,"range":30,"passive_cooldown":1,"tick_rate":1,"mana_cost":2,"sell_price":5,"description":"+5% chance to instantly kill confused enemies.","level":3}]},"mud":{"base":{"damage":8,"cooldown":2.8,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":1,"sell_price":3,"description":"Drops on the farthest enemy with 40% chance to slow."},"upgrades":[{"damage":10,"cooldown":2.4,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":1,"sell_price":3,"description":"+50% slow duration.","level":1}]},"sand":{"base":{"damage":9,"cooldown":2.7,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":1,"sell_price":4,"description":"Highest HP enemy is hit with 30% confusion chance."},"upgrades":[{"damage":11,"cooldown":2.5,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":1,"sell_price":4,"description":"+20% chance to critical hit.","level":1},{"damage":14,"cooldown":2.3,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":1,"sell_price":4,"description":"+50% confusion effect duration.","level":2}]},"snow":{"base":{"damage":5,"cooldown":1.7,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":1,"sell_price":3,"description":"Falls upon a random enemy with 20% chance to freeze."},"upgrades":[{"damage":6,"cooldown":1.5,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":1,"sell_price":3,"description":"+20% chance to freeze.","level":1}]},"snowball":{"base":{"damage":10,"cooldown":2.95,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":4,"description":"Snowball rolls in randomly from the side with 30% chance to freeze."},"upgrades":[{"damage":11,"cooldown":2.65,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":4,"description":"+66% freeze duration.","level":1},{"damage":12,"cooldown":2.05,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":4,"description":"+50% damage to frozen enemies.","level":2}]},"spike":{"base":{"damage":11,"cooldown":3.5,"range":25,"passive_cooldown":0,"tick_rate":0,"mana_cost":1,"sell_price":4,"description":"Earth spikes erupt from below a random enemy."},"upgrades":[{"damage":15,"cooldown":3.5,"range":25,"passive_cooldown":0,"tick_rate":0,"mana_cost":1,"sell_price":4,"description":"+30% chance to cause bleeding.","level":1},{"damage":20,"cooldown":3.5,"range":25,"passive_cooldown":0,"tick_rate":0,"mana_cost":1,"sell_price":4,"description":"+100% bleed damage.","level":2}]},"spire":{"base":{"damage":16,"cooldown":2.65,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":5,"description":"A burning spike erupts below a random enemy."},"upgrades":[{"damage":18,"cooldown":2.45,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":5,"description":"+50% burn damage.","level":1},{"damage":20,"cooldown":2.05,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":5,"description":"+100% burn duration","level":2},{"damage":23,"cooldown":1.65,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":5,"description":"+50% damage to burning enemies.","level":3}]},"sprout":{"base":{"damage":6,"cooldown":3.2,"range":25,"passive_cooldown":0,"tick_rate":1,"mana_cost":3,"sell_price":4,"description":"Roots and damages a random enemy."},"upgrades":[{"damage":7,"cooldown":3,"range":25,"passive_cooldown":0,"tick_rate":1,"mana_cost":3,"sell_price":4,"description":"+50% root effect duration.","level":1},{"damage":8,"cooldown":2.6,"range":25,"passive_cooldown":0,"tick_rate":1,"mana_cost":3,"sell_price":4,"description":"Instantly kills if enemy health is below 20%.","level":2}]},"steam":{"base":{"damage":4,"cooldown":2.15,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":2,"sell_price":3,"description":"Scalding area targets the closest enemy and lingers for 3 seconds."},"upgrades":[{"damage":5,"cooldown":1.95,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":2,"sell_price":3,"description":"+50% increased damaging area size.","level":1}]},"stone":{"base":{"damage":12,"cooldown":3.4,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":1,"sell_price":3,"description":"A hard rock is shot at the closest enemy."},"upgrades":[{"damage":14,"cooldown":3.2,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":1,"sell_price":3,"description":"2nd consecutive hit on the same enemy is critical.","level":1}]},"wave":{"base":{"damage":9,"cooldown":2.65,"range":6,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":4,"description":"Surges upwards pushing back the enemies near the wall."},"upgrades":[{"damage":11,"cooldown":2.45,"range":9,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":4,"description":"+50% wave length.","level":1},{"damage":13,"cooldown":2.05,"range":9,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":4,"description":"+15 chance to cripple.","level":2}]},"whoosh":{"base":{"damage":6,"cooldown":1.85,"range":25,"passive_cooldown":0,"tick_rate":0,"mana_cost":1,"sell_price":4,"description":"Highest HP enemy is cut by wind with 10% critical chance."},"upgrades":[{"damage":7,"cooldown":1.65,"range":25,"passive_cooldown":0,"tick_rate":0,"mana_cost":1,"sell_price":4,"description":"+50% critical hit damage.","level":1},{"damage":8,"cooldown":1.35,"range":25,"passive_cooldown":0,"tick_rate":0,"mana_cost":1,"sell_price":4,"description":"+10% critical hit chance.","level":2}]},"anvil":{"base":{"damage":49,"cooldown":5.8,"range":20,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":8,"description":"Heavy anvil falls and crushes a random enemy."},"upgrades":[{"damage":53,"cooldown":5.6,"range":20,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":8,"description":"+20% Chance to reset cooldown on kill","level":1}]},"arrow":{"base":{"damage":8,"cooldown":2.75,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":10,"description":"Aims for the farthest enemy and pierces up to three enemies for 100% damage."},"upgrades":[{"damage":9.1,"cooldown":2.35,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":10,"description":"+25% chance to cause bleed.","level":1},{"damage":9.4,"cooldown":1.95,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":10,"description":"+25% chance to split.","level":2}]},"avalanche":{"base":{"damage":14,"cooldown":4.1,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":5,"sell_price":8,"description":"Rolls in leaving behind a trail of ice with 30% chance to freeze passing enemies."},"upgrades":[{"damage":15,"cooldown":3.7,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":5,"sell_price":8,"description":"+50% damage to frozen enemies.","level":1}]},"blade":{"base":{"damage":14,"cooldown":3.3,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":8,"description":"Sharp razor flies upwards and cuts through losing 40% damage after each cut."},"upgrades":[{"damage":17,"cooldown":3.1,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":8,"description":"+100% bleed damage.","level":1}]},"bomb":{"base":{"damage":6,"cooldown":4,"range":30,"passive_cooldown":0,"tick_rate":0.7,"mana_cost":3,"sell_price":10,"description":"Bomb is thrown and explodes after 2-2.5 seconds for 4X damage."},"upgrades":[{"damage":7,"cooldown":3.6,"range":30,"passive_cooldown":0,"tick_rate":0.7,"mana_cost":3,"sell_price":10,"description":"+25% size & explosion radius.","level":1},{"damage":8,"cooldown":3,"range":30,"passive_cooldown":0,"tick_rate":0.7,"mana_cost":3,"sell_price":10,"description":"+50% explosion damage","level":2}]},"bottle":{"base":{"damage":13,"cooldown":3.2,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":8,"description":"Bottle is thrown at the closest enemy and shatters on impact leaving behind a field of shards."},"upgrades":[{"damage":14,"cooldown":2.8,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":8,"description":"+50% shards damage & duration.","level":1}]},"boulder":{"base":{"damage":28,"cooldown":4.2,"range":20,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":8,"description":"Massive rock is shot at the closest enemy and splits into stones."},"upgrades":[{"damage":30,"cooldown":3.8,"range":20,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":8,"description":"+100% stones damage & size.","level":1}]},"brick":{"base":{"damage":16,"cooldown":3.5,"range":21,"passive_cooldown":0,"tick_rate":0.7,"mana_cost":3,"sell_price":8,"description":"Piercing brick is thrown at closest enemy and falls back down."},"upgrades":[{"damage":18,"cooldown":3.5,"range":21,"passive_cooldown":0,"tick_rate":0.7,"mana_cost":3,"sell_price":8,"description":"+20% damage while falling","level":1}]},"cactus":{"base":{"damage":8,"cooldown":5,"range":10,"passive_cooldown":0,"tick_rate":1,"mana_cost":3,"sell_price":10,"description":"Randomly spawned obstacle with stabby spikes."},"upgrades":[{"damage":9,"cooldown":4.8,"range":10,"passive_cooldown":0,"tick_rate":1,"mana_cost":3,"sell_price":10,"description":"+10% critical chance","level":1},{"damage":10,"cooldown":4.4,"range":10,"passive_cooldown":0,"tick_rate":1,"mana_cost":3,"sell_price":10,"description":"+40% size.","level":2}]},"chain":{"base":{"damage":12,"cooldown":4.5,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":10,"description":"Two random enemies within a radius are chained, pulled together, hit and rooted."},"upgrades":[{"damage":14,"cooldown":4.1,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":10,"description":"+20% chain radius.","level":1},{"damage":17,"cooldown":3.7,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":10,"description":"+30% chain duration.","level":2}]},"cloud":{"base":{"damage":1,"cooldown":0,"range":30,"passive_cooldown":1,"tick_rate":1,"mana_cost":0,"sell_price":8,"description":"Increases mana capacity by 3."},"upgrades":[{"damage":1,"cooldown":0,"range":30,"passive_cooldown":1,"tick_rate":1,"mana_cost":0,"sell_price":8,"description":"+1 mana capacity","level":1}]},"desert":{"base":{"damage":2,"cooldown":0,"range":30,"passive_cooldown":3,"tick_rate":1,"mana_cost":2,"sell_price":8,"description":"Vertical area of damaging arid desert with a chance to confuse."},"upgrades":[{"damage":3,"cooldown":0,"range":30,"passive_cooldown":3,"tick_rate":1,"mana_cost":2,"sell_price":8,"description":"+20% wider area of effect.","level":1}]},"fireball":{"base":{"damage":14,"cooldown":3.1,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":4,"sell_price":8,"description":"Big blazing fireball flies at closest enemy and affects a small area."},"upgrades":[{"damage":16,"cooldown":2.9,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":4,"sell_price":8,"description":"+50% burn damage.","level":1}]},"firewall":{"base":{"damage":0,"cooldown":4,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":4,"sell_price":12,"description":"Heals the Wall for 1% and creates a burning protective barrier."},"upgrades":[{"damage":0,"cooldown":3.8,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":4,"sell_price":12,"description":"+50% burn damage.","level":1},{"damage":0,"cooldown":3.5,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":4,"sell_price":12,"description":"+1% heal effect.","level":2},{"damage":0,"cooldown":3.2,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":4,"sell_price":12,"description":"Instantly kills if enemy health is below 10%","level":3}]},"geyser":{"base":{"damage":28,"cooldown":4.75,"range":16,"passive_cooldown":0,"tick_rate":3,"mana_cost":3,"sell_price":8,"description":"Erupts beneath the closest enemy in medium range launching him up."},"upgrades":[{"damage":32,"cooldown":4.55,"range":16,"passive_cooldown":0,"tick_rate":3,"mana_cost":3,"sell_price":8,"description":"+25% chance to cripple the enemy.","level":1}]},"icicle":{"base":{"damage":11,"cooldown":2.6,"range":25,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":8,"description":"Icy spike erupts under a random enemy with 30% chance to freeze."},"upgrades":[{"damage":12,"cooldown":2.4,"range":25,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":8,"description":"+50% damage to frozen enemies","level":1}]},"inferno":{"base":{"damage":8,"cooldown":4.2,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":10,"description":"Randomly roaming infernal cloud that burns enemies inside it spawns near the wall."},"upgrades":[{"damage":9,"cooldown":4,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":10,"description":"+100% burn damage.","level":1},{"damage":10,"cooldown":3.6,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":10,"description":"+50% move speed if wall health <25%","level":2}]},"island":{"base":{"damage":8,"cooldown":1.75,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":4,"sell_price":12,"description":"It's inhabitants throw piercing bananas at random enemies."},"upgrades":[{"damage":9,"cooldown":1.65,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":4,"sell_price":12,"description":"Killed enemies drop a banana peel.","level":1},{"damage":10,"cooldown":1.45,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":4,"sell_price":12,"description":"+10% critical hit chance.","level":2},{"damage":11,"cooldown":1.25,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":4,"sell_price":12,"description":"Banana peels have +25% chance to cripple.","level":3}]},"lava":{"base":{"damage":10,"cooldown":2.8,"range":20,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":8,"description":"Shot at the closest enemy and splits in two after hit."},"upgrades":[{"damage":12,"cooldown":2.6,"range":20,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":8,"description":"+50% burn effect damage.","level":1}]},"lightning":{"base":{"damage":24,"cooldown":3.9,"range":27,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":10,"description":"Strikes a random enemy with high damage and 25% stun chance."},"upgrades":[{"damage":26,"cooldown":3.3,"range":27,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":10,"description":"+25% chance to stun.","level":1},{"damage":28,"cooldown":2.5,"range":27,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":10,"description":"+100% stun duration","level":2}]},"obsidian":{"base":{"damage":35,"cooldown":4,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":10,"description":"Sharp volcanic rock is shot at the closest enemy with 25% chance to stun."},"upgrades":[{"damage":39,"cooldown":4,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":10,"description":"+25% stun chance.","level":1},{"damage":45,"cooldown":4,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":10,"description":"+50% chance to split.","level":2}]},"plague":{"base":{"damage":6,"cooldown":2.5,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":8,"description":"Piercing disease cloud is shot at random enemy."},"upgrades":[{"damage":7,"cooldown":2.3,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":8,"description":"+50% poison damage.","level":1}]},"plating":{"base":{"damage":0,"cooldown":20,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":12,"description":"After a long cooldown it increases Wall Armor by 15% it's HP."},"upgrades":[{"damage":0,"cooldown":19,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":12,"description":"+5% damage reduction","level":1},{"damage":0,"cooldown":17.5,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":12,"description":"+5% damage reduction","level":2},{"damage":0,"cooldown":16,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":12,"description":"Effects are doubled","level":3}]},"quake":{"base":{"damage":15,"cooldown":3.8,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":8,"description":"Earth ripples from the middle with 20% chance to stun."},"upgrades":[{"damage":18,"cooldown":3.6,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":8,"description":"+50% quake size.","level":1}]},"rain":{"base":{"damage":5,"cooldown":0.3,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":10,"description":"Raindrops fall globally at a high rate."},"upgrades":[{"damage":6,"cooldown":0.3,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":10,"description":"-1 mana cost.","level":1},{"damage":7,"cooldown":0.3,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":10,"description":"+25% chance to critical hit enemies.","level":2}]},"sea":{"base":{"damage":1,"cooldown":0,"range":30,"passive_cooldown":8,"tick_rate":1,"mana_cost":3,"sell_price":10,"description":"Damages enemies attempting to swim across with 20% chance to slow them."},"upgrades":[{"damage":2,"cooldown":0,"range":30,"passive_cooldown":8,"tick_rate":1,"mana_cost":3,"sell_price":10,"description":"+1% drown chance.","level":1},{"damage":3,"cooldown":0,"range":30,"passive_cooldown":8,"tick_rate":1,"mana_cost":3,"sell_price":10,"description":"+50% slow effect.","level":2}]},"shotgun":{"base":{"damage":16,"cooldown":5.2,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":4,"sell_price":10,"description":"Fires a spread of pellets in a short range, hitting multiple enemies at once."},"upgrades":[{"damage":17,"cooldown":5,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":4,"sell_price":10,"description":"+50% pellet count","level":1}]},"snowfall":{"base":{"damage":6,"cooldown":0.35,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":4,"sell_price":12,"description":"Snow rains down globally with 15% chance to freeze."},"upgrades":[{"damage":7,"cooldown":0.35,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":12,"description":"+10% chance to freeze.","level":1},{"damage":8,"cooldown":0.35,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":12,"description":"+1 second freeze duration.","level":2},{"damage":9,"cooldown":0.35,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":12,"description":"+100% damage against frozen enemies.","level":3}]},"spike_field":{"base":{"damage":12,"cooldown":4.25,"range":25,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":8,"description":"Large spike area strikes from below a random target."},"upgrades":[{"damage":7,"cooldown":3.5,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":8,"description":"Instantly kills if enemy health is below 20%","level":1}]},"stonewall":{"base":{"damage":10,"cooldown":4,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":2,"sell_price":8,"description":"Emerges underneath the closest enemy and blocks until destroyed."},"upgrades":[{"damage":10,"cooldown":4,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":2,"sell_price":8,"description":"Explodes when it's destroyed, damaging nearby enemies.","level":1}]},"sun":{"base":{"damage":2,"cooldown":5,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":4,"sell_price":12,"description":"Scorches the top of the battlefield dealing ever increasing damage to enemies inside."},"upgrades":[{"damage":3,"cooldown":5,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":4,"sell_price":12,"description":"+25% area of effect.","level":1},{"damage":4,"cooldown":5,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":4,"sell_price":12,"description":"+10% chance to confuse.","level":2},{"damage":5,"cooldown":5,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":4,"sell_price":12,"description":"+50% confusion duration.","level":3}]},"time":{"base":{"damage":0,"cooldown":4,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":8,"description":"Random enemy is slowed by 50% & speeds up an equipped card's cooldown by 25%."},"upgrades":[{"damage":0,"cooldown":3.6,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":8,"description":"+50% slow duration.","level":1}]},"twister":{"base":{"damage":7,"cooldown":3.2,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":3,"sell_price":8,"description":"Randomly roaming twister that carries enemies around."},"upgrades":[{"damage":8,"cooldown":2.8,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":3,"sell_price":8,"description":"+50% duration.","level":1}]},"vine":{"base":{"damage":10,"cooldown":3.4,"range":25,"passive_cooldown":0,"tick_rate":1,"mana_cost":4,"sell_price":8,"description":"Thick tendrils that root and damage the closest enemy."},"upgrades":[{"damage":11,"cooldown":3,"range":25,"passive_cooldown":0,"tick_rate":1,"mana_cost":4,"sell_price":8,"description":"+50% root effect duration.","level":1}]},"wall":{"base":{"damage":0,"cooldown":3.2,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":10,"description":"Wall is healed for 1%."},"upgrades":[{"damage":0,"cooldown":2.8,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":10,"description":"+10% wall max health.","level":1},{"damage":0,"cooldown":2.4,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":10,"description":"+1% heal effect.","level":2}]},"waterfall":{"base":{"damage":14,"cooldown":2.75,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":8,"description":"Falls onto a random enemy leaving a slowing puddle behind."},"upgrades":[{"damage":16,"cooldown":2.55,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":2,"sell_price":8,"description":"+30% puddle size.","level":1}]},"wood":{"base":{"damage":18,"cooldown":4.33,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":10,"description":"Rolls upwards and crushes all in it's path with 20% reduced damage every hit."},"upgrades":[{"damage":21,"cooldown":4.13,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":10,"description":"+20% wood size.","level":1},{"damage":25,"cooldown":3.93,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":10,"description":"+50% damage if wall health <25%","level":2}]},"barricade":{"base":{"damage":3,"cooldown":10,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":15,"description":"Blocks enemies until destroyed and damages attackers."},"upgrades":[{"damage":3,"cooldown":10,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":15,"description":"Enemies has 30% chance to miss.","level":1}]},"crater":{"base":{"damage":31,"cooldown":5,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":7,"sell_price":1,"description":"Meteor strikes a random enemy leaving a burning crater in it's wake."},"upgrades":[]},"earthquake":{"base":{"damage":30,"cooldown":8,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":6,"sell_price":15,"description":"Ripples upwards from the wall accross the battlefield and stuns enemies."},"upgrades":[{"damage":32,"cooldown":7.4,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":6,"sell_price":15,"description":"+10% chance to trigger geyser.","level":1}]},"excalibur":{"base":{"damage":45,"cooldown":6,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":8,"sell_price":18,"description":"Falls upon highest HP enemy with 20% critical chance."},"upgrades":[{"damage":47,"cooldown":5.5,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":18,"description":"+20% critical chance.","level":1},{"damage":50,"cooldown":5,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":18,"description":"+50% critical damage","level":2}]},"fort":{"base":{"damage":0,"cooldown":3.2,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":5,"sell_price":15,"description":"Wall is healed for 2%"},"upgrades":[{"damage":0,"cooldown":2.8,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":5,"sell_price":15,"description":"+20% Max Wall HP","level":1}]},"hammer":{"base":{"damage":22,"cooldown":3.6,"range":30,"passive_cooldown":0,"tick_rate":0.75,"mana_cost":2,"sell_price":15,"description":"Piercing hammer that bounces off walls is thrown at farthest enemy"},"upgrades":[{"damage":24,"cooldown":3.2,"range":30,"passive_cooldown":0,"tick_rate":0.75,"mana_cost":2,"sell_price":15,"description":"+50% duration.","level":1}]},"hellfire":{"base":{"damage":36,"cooldown":7,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":5,"sell_price":15,"description":"Randomly roaming hellish fire that causes severe burn."},"upgrades":[{"damage":38,"cooldown":6.6,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":5,"sell_price":15,"description":"+50% burn damage.","level":1}]},"iceberg":{"base":{"damage":1,"cooldown":0,"range":30,"passive_cooldown":3,"tick_rate":1,"mana_cost":3,"sell_price":15,"description":"An iceberg obstable spawns under a random enemy on the sea."},"upgrades":[{"damage":2,"cooldown":0,"range":30,"passive_cooldown":3,"tick_rate":1,"mana_cost":3,"sell_price":15,"description":"+10% chance to freeze the passers.","level":1}]},"katana":{"base":{"damage":48,"cooldown":6.5,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":4,"sell_price":18,"description":"Swings round the highest health enemy with high critical damage (400%)."},"upgrades":[{"damage":52,"cooldown":6.1,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":4,"sell_price":18,"description":"+5% critical chance.","level":1},{"damage":58,"cooldown":5.7,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":4,"sell_price":18,"description":"+50% critical damage.","level":2}]},"landmine":{"base":{"damage":27,"cooldown":4.3,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":4,"sell_price":15,"description":"Plants explosive landmines in random places."},"upgrades":[{"damage":28,"cooldown":3.9,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":4,"sell_price":15,"description":"+50% explosion radius.","level":1}]},"laser":{"base":{"damage":8,"cooldown":0.35,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":15,"description":"Fires a beam that locks onto enemies, dealing more damage over time."},"upgrades":[{"damage":9,"cooldown":0.35,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":15,"description":"+40% slow effect for 2 seconds.","level":1}]},"logs":{"base":{"damage":42,"cooldown":3.3,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":6,"sell_price":15,"description":"Rolls multiple heavy logs that crush all in their path with 10% reduced damage every hit."},"upgrades":[{"damage":43.1,"cooldown":3.3,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":6,"sell_price":15,"description":"+25% chance to cripple enemies.","level":1}]},"meteor":{"base":{"damage":53,"cooldown":4.5,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":6,"sell_price":15,"description":"Burning meteor falls on a random enemy and damages everyone in a small area for 50% damage."},"upgrades":[{"damage":57,"cooldown":4.3,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":15,"description":"Spawns a crater where it lands, burns the passers.","level":1}]},"moat":{"base":{"damage":4,"cooldown":0,"range":30,"passive_cooldown":3,"tick_rate":1,"mana_cost":5,"sell_price":15,"description":"Trench that severely slows and damages passing enemies"},"upgrades":[{"damage":6,"cooldown":0,"range":30,"passive_cooldown":3,"tick_rate":1,"mana_cost":5,"sell_price":15,"description":"+25% chance to poison enemies.","level":1}]},"molotov":{"base":{"damage":36,"cooldown":4,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":6,"sell_price":15,"description":"Flaming glass bottle is shot at the closest enemy. Shatters and burns the passers."},"upgrades":[{"damage":40,"cooldown":3.8,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":6,"sell_price":15,"description":"+50% molotov zone duration.","level":1}]},"rainbow":{"base":{"damage":4,"cooldown":0,"range":30,"passive_cooldown":3,"tick_rate":1,"mana_cost":4,"sell_price":15,"description":"Colorful area of damaging rainbow with 20% chance to confuse."},"upgrades":[{"damage":5,"cooldown":0,"range":30,"passive_cooldown":3,"tick_rate":1,"mana_cost":4,"sell_price":15,"description":"+20% chance to confuse.","level":1}]},"shark":{"base":{"damage":54,"cooldown":3.6,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":15,"description":"Shark is hurled at closest enemy with 25% chance to critical hit."},"upgrades":[{"damage":58,"cooldown":3.4,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":15,"description":"Cooldown resets if the enemy is killed with shark.","level":1}]},"storm":{"base":{"damage":6,"cooldown":0.5,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":6,"sell_price":15,"description":"Heavy rain with 30% chance to trigger lightning."},"upgrades":[{"damage":8,"cooldown":0.5,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":6,"sell_price":15,"description":"+20% lightning chance.","level":1}]},"sword":{"base":{"damage":45,"cooldown":2.2,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":4,"sell_price":15,"description":"Sharp sword is thrown at the closest enemy."},"upgrades":[{"damage":51,"cooldown":2,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":4,"sell_price":15,"description":"+25% chance to pierce.","level":1}]},"tornado":{"base":{"damage":11,"cooldown":7,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":6,"sell_price":18,"description":"Tornado moves fast pulling enemies in and carrying them."},"upgrades":[{"damage":11,"cooldown":6.9,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":6,"sell_price":18,"description":"+20% duration & size.","level":1},{"damage":11,"cooldown":6.7,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":6,"sell_price":18,"description":"+30% move speed if wall health <25%","level":2}]},"tsunami":{"base":{"damage":48,"cooldown":9.5,"range":8,"passive_cooldown":0,"tick_rate":0,"mana_cost":8,"sell_price":15,"description":"Massive wave that pushes enemies back."},"upgrades":[{"damage":52,"cooldown":9.2,"range":8,"passive_cooldown":0,"tick_rate":0,"mana_cost":8,"sell_price":15,"description":"+25% chance to cripple enemies","level":1}]},"volcano":{"base":{"damage":18,"cooldown":1,"range":30,"passive_cooldown":1,"tick_rate":0,"mana_cost":4,"sell_price":15,"description":"Erupting volcano that spews lava at random enemies."},"upgrades":[{"damage":20,"cooldown":0,"range":30,"passive_cooldown":1,"tick_rate":0,"mana_cost":4,"sell_price":15,"description":"+50% burn damage.","level":1}]},"vortex":{"base":{"damage":4,"cooldown":5,"range":25,"passive_cooldown":0,"tick_rate":1,"mana_cost":4,"sell_price":15,"description":"Spawns randomly and pulls in enemies only to throw them sky high."},"upgrades":[{"damage":5,"cooldown":4.8,"range":25,"passive_cooldown":0,"tick_rate":1,"mana_cost":4,"sell_price":15,"description":"+20% duration & size.","level":1}]},"zap":{"base":{"damage":38,"cooldown":3.8,"range":25,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":15,"description":"Lightning strikes a random enemy and chains two times for 50% damage."},"upgrades":[{"damage":40,"cooldown":3.6,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":3,"sell_price":15,"description":"+50% lightning damage","level":1}]},"firenado":{"base":{"damage":6,"cooldown":8,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":8,"sell_price":24,"description":"Incinerating tornado that leaves behind a trail of burning fire."},"upgrades":[{"damage":8,"cooldown":7.5,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":8,"sell_price":24,"description":"+25% duration & size.","level":1}]},"warhammer":{"base":{"damage":32,"cooldown":6.5,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":6,"sell_price":24,"description":"Spinning hammer that bounces off walls with bleed damage."},"upgrades":[{"damage":34,"cooldown":5.5,"range":30,"passive_cooldown":0,"tick_rate":1,"mana_cost":6,"sell_price":24,"description":"+100% bleed damage.","level":1}]},"stormzap":{"base":{"damage":42,"cooldown":1.5,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":7,"sell_price":24,"description":"Zap rains down from the sky as the battlefield darkens."},"upgrades":[{"damage":48,"cooldown":1.5,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":7,"sell_price":24,"description":"+20% zap amount.","level":1}]},"mjolnir":{"base":{"damage":90,"cooldown":10,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":10,"sell_price":35,"description":"Mighty hammer that chains lightning between enemies."},"upgrades":[{"damage":93,"cooldown":10,"range":30,"passive_cooldown":0,"tick_rate":0,"mana_cost":10,"sell_price":35,"description":"+25% chance to stun.","level":1}]}};
+
+const ABILITIES = {
+  earth:     { active:{tr:"Rastgele bir single target'ı hedefler.", en:"Targets a random single enemy."}, passive:{type:"baseHp", value:1} },
+  fire:      { active:{tr:"Baseden çıkarak en yakın single target'ı hedefler (menzil slot yerine göre hesaplanır).", en:"Targets the nearest single enemy, moving out from the base (range depends on slot position)."}, passive:{type:"cdReduction", value:0.5} },
+  water:     { active:{tr:"Rastgele bir single target'a vurur.", en:"Hits a random single enemy."}, passive:{type:"currencyChance", value:1} },
+  wind:      { active:{tr:"Rastgele bir target'ı azıcık iterek hasar verir.", en:"Pushes a random enemy slightly and deals damage."}, passive:{type:"currencyChance", value:1} },
+  blaze:     { active:{tr:"Fire ile aynı, ekstra burn hasarı da vurur.", en:"Same as Fire, plus extra burn damage."}, passive:{type:"cdReduction", value:1.5} },
+  drip:      { active:{tr:"En düşük HP'li düşmana vurur.", en:"Hits the lowest-HP enemy."}, passive:{type:"globalDamage", value:2} },
+  stone:     { active:{tr:"En yakın düşmana vurur.", en:"Hits the nearest enemy."}, passive:{type:"baseHp", value:3.7} },
+  gust:      { active:{tr:"Wind gibi iter, %20 dondurma şansı.", en:"Pushes like Wind, 20% chance to freeze."}, passive:{type:"critChance", value:1.6} },
+  metal:     { active:{tr:"En yakın single target'a vurur.", en:"Hits the nearest single enemy."}, passive:{type:"globalDamage", value:4} },
+  whoosh:    { active:{tr:"En yüksek HP'li düşmana %10 kritik şansıyla vurur.", en:"Hits the highest-HP enemy with a 10% crit chance."}, passive:{type:"critChance", value:1.3} },
+  sprout:    { active:{tr:"Rastgele düşmanı bağlar (root), sabitler ve hasar verir.", en:"Roots a random enemy in place and deals damage."}, passive:{type:"baseHp", value:4} },
+  spike:     { active:{tr:"Rastgele düşmana hasar verir.", en:"Deals damage to a random enemy."}, passive:{type:"baseHp", value:3} },
+  ice:       { active:{tr:"Rastgele düşmana hasar verir, %30 şansla dondurur.", en:"Damages a random enemy, 30% chance to freeze."}, passive:{type:"freezeDuration", value:17.5} },
+  wave:      { active:{tr:"Konulduğu slotun önündeki yakın düşmanları iter ve hasar verir.", en:"Pushes and damages nearby enemies in front of its slot."}, passive:{type:"globalDamage", value:3} },
+  spire:     { active:{tr:"Spike gibi hasar verir, ek olarak burn hasarı vurur.", en:"Damages like Spike, plus burn damage."}, passive:{type:"critDamage", value:50} },
+  mist:      { active:{tr:"Battlefield'ın tam ortasına yerleşir, sürekli hasar verir.", en:"Settles in the dead center of the battlefield, deals continuous damage."}, passive:{type:"globalDamage", value:2.9} },
+  glass:     { active:{tr:"En yakın düşmana vurur ve bir kez hasar azalmadan pierce eder.", en:"Hits the nearest enemy and pierces once with no damage falloff."}, passive:{type:"globalDamage", value:2.3} },
+  snow:      { active:{tr:"Rastgele düşmana hasar, %20 şansla dondurur.", en:"Damages a random enemy, 20% chance to freeze."}, passive:{type:"freezeDuration", value:15} },
+  flame:     { active:{tr:"Konulduğu slotta çok kısa menzilde sağa salınarak sürekli hasar verir.", en:"Swings right in a very short range from its slot, dealing continuous damage."}, passive:{type:"baseHp", value:3} },
+  steam:     { active:{tr:"En yakın düşmanın önüne yanan bir buhar alanı açar.", en:"Opens a scalding steam zone in front of the nearest enemy."}, passive:{type:"critDamage", value:40} },
+  dust:      { active:{tr:"Battlefield'da rastgele bir alanda belirir, %30 şansla kafa karıştırır (confuse).", en:"Appears in a random spot on the field, 30% chance to confuse."}, passive:{type:"currencyChance", value:2} },
+  mud:       { active:{tr:"En uzak düşmana hasar verir, %40 yavaşlatma şansı.", en:"Damages the farthest enemy, 40% chance to slow."}, passive:{type:"baseHp", value:3} },
+  sand:      { active:{tr:"En yüksek HP'li düşmana hasar, %30 confuse şansı.", en:"Damages the highest-HP enemy, 30% chance to confuse."}, passive:{type:"currencyChance", value:2} },
+  snowball:  { active:{tr:"Battlefield'da yatay yuvarlanır, rastgele bir alanda %30 dondurma şansı.", en:"Rolls horizontally across the field, 30% chance to freeze at a random point."}, passive:{type:"freezeDuration", value:15} },
+  gunpowder: { active:{tr:"Rastgele battlefield'da belirir, aktif düşman geldikçe rastgele şekilde yanarak patlar.", en:"Appears at random on the field and explodes (randomly) when an active enemy approaches."}, passive:{type:"globalDamage", value:2} },
+  bacteria:  { active:{tr:"Rastgele bir düşmana birkaç saniye boyunca hasar verir.", en:"Damages a random enemy over a few seconds."}, passive:{type:"globalDamage", value:2} },
+  anvil:     { active:{tr:"Rastgele bir düşmanın üzerine yüksek hasar verir.", en:"Slams a random enemy for high damage."}, passive:{type:"baseHp", value:7} },
+  twister:   { active:{tr:"Battlefield'da rastgele belirir, düşmanları rotasında sürükleyerek hasar verir.", en:"Appears at random and drags enemies caught in its path, dealing damage."}, passive:{type:"critChance", value:1.8} },
+  blade:     { active:{tr:"En yakın düşmana 2 kez pierce eder, her pierce'de hasar %40 azalır.", en:"Pierces the nearest enemy twice, damage drops 40% each pierce."}, passive:{type:"globalDamage", value:4} },
+  cloud:     { active:{tr:"Sahada dururken +3 max mana verir (aktif hasarı yok).", en:"Grants +3 max mana while on the field (no direct damage)."}, passive:{type:"globalDamage", value:6} },
+  chain:     { active:{tr:"Belirli bir çaptaki rastgele iki düşmanı birbirine çeker, sabitler ve hasar verir (tek düşmana denk gelirse hasarsız sadece sabitler).", en:"Pulls two random enemies within a radius together, roots and damages them (if only one enemy is in range, it just roots with no damage)."}, passive:{type:"globalDamage", value:4} },
+  wood:      { active:{tr:"Kendi path'inde yuvarlanarak ilerler, her hit'te hasarı %20 azalır.", en:"Rolls forward along its own path, damage drops 20% per hit."}, passive:{type:"globalDamage", value:4} },
+  sea:       { active:{tr:"Battlefield'ın ortasında (yarısını kaplayan) bir deniz açar, cooldown'u yok, sürekli düşük hasar ve %20 yavaşlatma şansı verir.", en:"Opens a sea covering half the field's center, no cooldown, continuous low damage plus 20% slow chance."}, passive:{type:"globalDamage", value:5} },
+  rain:      { active:{tr:"Tepeden rastgele noktalara çok düşük cooldown'la düşer.", en:"Falls from above at random points with a very low cooldown."}, passive:{type:"cdReduction", value:4.5} },
+  lightning: { active:{tr:"Rastgele düşmana hasar verir, %25 stun şansı.", en:"Damages a random enemy, 25% stun chance."}, passive:{type:"cdReduction", value:3} },
+  sun:       { active:{tr:"Battlefield'ın üst yarısında sürekli kalır, güneş alanındaki düşmanlara düşük ama süre uzadıkça artan hasar verir.", en:"Sits permanently in the upper half of the field, dealing low damage to enemies in its light that increases the longer they stay."}, passive:{type:"burnDamage", value:25} },
+  firewall:  { active:{tr:"Base sınırında yanan bir duvar, burn hasarı verir ve her cooldown dolduğunda %1 heal eder.", en:"A burning wall at the base border deals burn damage and heals 1% every time its cooldown completes."}, passive:{type:"baseHp", value:6.3} },
+  waterfall: { active:{tr:"Rastgele düşmanın üstüne gider, yavaşlatan küçük bir su birikintisi bırakır.", en:"Moves onto a random enemy, leaving a small slowing puddle."}, passive:{type:"globalDamage", value:4} },
+  time:      { active:{tr:"Hasar vermez — rastgele bir slottaki elementin cooldown'unu %25 düşürür ve her summonlandığında bir düşmanı %50 yavaşlatır.", en:"Deals no damage — reduces a random slot's cooldown by 25% and slows one enemy by 50% each time it summons."}, passive:{type:"cdReduction", value:3} },
+  stonewall: { active:{tr:"En yakın düşmanın önüne, yıkılana kadar duran ve onu durduran bir duvar örer.", en:"Builds a wall in front of the nearest enemy that blocks it until destroyed."}, passive:{type:"globalDamage", value:4} },
+  spike_field:{ active:{tr:"Büyükçe bir alana spike'lar çıkarır.", en:"Raises spikes across a fairly large area."}, passive:{type:"baseHp", value:6} },
+  shotgun:   { active:{tr:"Kısa mesafeye saçma atar.", en:"Fires a short-range spread of pellets."}, passive:{type:"critChance", value:1.5} },
+  quake:     { active:{tr:"Rastgele belirir, %20 stun şansı.", en:"Strikes at random, 20% stun chance."}, passive:{type:"baseHp", value:6} },
+  plague:    { active:{tr:"Piercing bir hasar bulutu gider, düşük seviyeli zehir (poison) DOT verir.", en:"A piercing damage cloud that applies a low-level poison DOT."}, passive:{type:"globalDamage", value:4} },
+  vine:      { active:{tr:"Sprout ile aynı ama en yakın düşmanı hedefler.", en:"Same as Sprout but targets the nearest enemy."}, passive:{type:"baseHp", value:6} },
+  lava:      { active:{tr:"En yakın düşmana fırlar, vurunca ikiye ayrılıp kaybolur.", en:"Launches at the nearest enemy, splitting in two on impact before disappearing."}, passive:{type:"cdReduction", value:3} },
+  icicle:    { active:{tr:"Spike gibi ama %30 dondurma şansıyla.", en:"Like Spike, but with a 30% freeze chance."}, passive:{type:"freezeDuration", value:20} },
+  geyser:    { active:{tr:"Orta menzilde en yakın düşmana hasar verip geriye iter.", en:"Damages and knocks back the nearest enemy at mid-range."}, passive:{type:"critDamage", value:60} },
+  fireball:  { active:{tr:"En yakın düşmana vurur, ardından ufak bir burn AoE bırakır.", en:"Hits the nearest enemy, then leaves a small burn AoE."}, passive:{type:"cdReduction", value:3} },
+  desert:    { active:{tr:"Bulunduğu slotun lane'ini komple kapatır, confuse şansı verir.", en:"Completely closes off its slot's lane, with a chance to confuse."}, passive:{type:"currencyChance", value:3} },
+  brick:     { active:{tr:"En yakın düşmana piercing şekilde gider, sonra base'e dönen bir trajectory'de düşer.", en:"Pierces toward the nearest enemy, then arcs back down toward the base."}, passive:{type:"baseHp", value:6} },
+  boulder:   { active:{tr:"En yakın düşmana gider, sonra ikiye ayrılır.", en:"Rolls at the nearest enemy, then splits in two."}, passive:{type:"baseHp", value:6} },
+  bottle:    { active:{tr:"En yakın düşmana gider, hasar sonrası cam kırıklarından kısa süreli bir AoE alan bırakır.", en:"Moves onto the nearest enemy, then leaves a short-lived AoE of glass shards after impact."}, passive:{type:"globalDamage", value:4} },
+  avalanche: { active:{tr:"Battlefield'ı rastgele yatay geçer, buzdan bir çizgi bırakır — üzerine basan düşmanlar %30 şansla donar.", en:"Sweeps horizontally at random, leaving an icy line — enemies stepping on it have a 30% freeze chance."}, passive:{type:"globalDamage", value:4} },
+  inferno:   { active:{tr:"Rastgele dolaşan yanan bir bulut belirir, içinden geçen düşmana burn hasarı verir.", en:"A burning cloud wanders the field at random, burning any enemy that passes through it."}, passive:{type:"burnDuration", value:20} },
+  bomb:      { active:{tr:"Brick gibi bir trajectory'de gider, 2.5 saniye sonra 4x hasarla patlar.", en:"Follows a Brick-like trajectory, then explodes for 4x damage after 2.5 seconds."}, passive:{type:"cdReduction", value:3} },
+  arrow:     { active:{tr:"Hasar azalması olmadan 3 düşmanı pierce eder.", en:"Pierces 3 enemies with no damage falloff."}, passive:{type:"baseHp", value:6} },
+  obsidian:  { active:{tr:"En yakın düşmana %25 stun şansıyla vurur.", en:"Hits the nearest enemy with a 25% stun chance."}, passive:{type:"cdReduction", value:3} },
+  wall:      { active:{tr:"Her summonda %1 heal eder.", en:"Heals 1% every time it summons."}, passive:{type:"baseHp", value:6} },
+  island:    { active:{tr:"Bulunduğu slottan, duvarlardan sekerek pierce eden muzlar atar.", en:"Launches piercing projectiles ('bananas') from its slot that bounce off walls."}, passive:{type:"globalDamage", value:4} },
+  snowfall:  { active:{tr:"Rain gibi ama %15 dondurma şansıyla.", en:"Like Rain, but with a 15% freeze chance."}, passive:{type:"globalDamage", value:4} },
+  shark:     { active:{tr:"En yakın düşmana %25 kritik şansıyla yüksek hasar verir.", en:"Deals high damage to the nearest enemy with a 25% crit chance."}, passive:{type:"critChance", value:2} },
+  storm:     { active:{tr:"Rain gibi ama her damla %30 şansla ekstra lightning de çakar.", en:"Like Rain, but each drop has a 30% chance to also strike lightning."}, passive:{type:"globalDamage", value:6} },
+  meteor:    { active:{tr:"Yanan bir meteor rastgele bir düşmanın üstüne düşer, AoE'de yarı hasar verir.", en:"A burning meteor falls on a random enemy, dealing half damage in an AoE."}, passive:{type:"cdReduction", value:5.5} },
+  zap:       { active:{tr:"Rastgele düşmana vurur, 2 kez %50 azalan hasarla sıçrar.", en:"Strikes a random enemy, chaining twice with 50% damage falloff each jump."}, passive:{type:"globalDamage", value:6.5} },
+  hammer:    { active:{tr:"Duvarlardan sekerek en uzak düşmana ulaşan piercing bir trajectory izler.", en:"Follows a piercing trajectory that bounces off walls to reach the farthest enemy."}, passive:{type:"cdReduction", value:5.5} },
+  katana:    { active:{tr:"En yüksek HP'li düşmanın arkasında belirip dairesel alana hasar verir, %400 kritik vurma şansı.", en:"Appears behind the highest-HP enemy and hits in a circular area, with a 400% crit chance."}, passive:{type:"critChance", value:2} },
+  tornado:   { active:{tr:"Twister gibi ama daha yüksek hasarlı ve daha hızlı.", en:"Like Twister, but higher damage and faster."}, passive:{type:"globalDamage", value:7} },
+  landmine:  { active:{tr:"Battlefield'da rastgele belirir, üzerinden geçen düşmanları patlatır.", en:"Appears at random on the field and detonates on any enemy that crosses it."}, passive:{type:"globalDamage", value:6} },
+  logs:      { active:{tr:"Wood gibi ama daha yüksek hasarlı, her vurduğu düşmanda hasarı %10 azalır.", en:"Like Wood, but higher damage, dropping 10% per enemy hit."}, passive:{type:"cdReduction", value:4.5} },
+  hellfire:  { active:{tr:"Battlefield'da rastgele dolanır, değdiği düşmanlara hasar sonra burn verir.", en:"Wanders the field at random, damaging then burning any enemy it touches."}, passive:{type:"globalDamage", value:6} },
+  vortex:    { active:{tr:"Battlefield'da rastgele belirir, alandaki düşmanları içine çeker, sonra battlefield'ın en gerisine pushlar.", en:"Appears at random, pulls enemies in the area toward it, then pushes them all the way back."}, passive:{type:"critChance", value:2} },
+  fort:      { active:{tr:"Wall gibi ama %2 heal eder.", en:"Like Wall, but heals 2%."}, passive:{type:"baseHp", value:9} },
+  sword:     { active:{tr:"En yakın düşmana gider, yüksek hasardan sonra bleed (düşük DOT) verir.", en:"Moves onto the nearest enemy, dealing high damage plus a bleed (low DOT)."}, passive:{type:"cdReduction", value:4.5} },
+  tsunami:   { active:{tr:"Yüksek hasar verir ve Wave'in aksine tüm battlefield'ı geriye pushlar; cooldown'u yüksek.", en:"Deals high damage and, unlike Wave, pushes back the entire battlefield; has a high cooldown."}, passive:{type:"globalDamage", value:6} },
+  volcano:   { active:{tr:"Battlefield'da rastgele belirir, rastgele düşmanlara burn hasarı da veren yanan parçalar fırlatır.", en:"Appears at random on the field, hurling burning debris that also applies burn damage to random enemies."}, passive:{type:"cdReduction", value:4.5} },
+  iceberg:   { active:{tr:"Sea'nin her özelliği + rastgele iceberg'ler, stonewall gibi düşmanın önüne çıkar.", en:"Everything Sea does, plus random icebergs that block enemies like Stonewall."}, passive:{type:"globalDamage", value:6} },
+  molotov:   { active:{tr:"Bottle'daki her şey + cam kırıklarının olduğu alan da yanarak çifte AoE oluşturur.", en:"Everything Bottle does, plus the glass-shard area also burns for a double AoE."}, passive:{type:"globalDamage", value:6} },
+  firenado:  { active:{tr:"Tornado'daki her şey + yanan bir iz bırakıyormuş (description'dan; bug yüzünden summonlayıp doğrulayamadım).", en:"Everything Tornado does, plus reportedly leaves a burning trail (from the description — unconfirmed since it can't currently be summoned due to the bug)."}, passive:{type:"globalDamage", value:8} },
+  warhammer: { active:{tr:"Hammer'ın büyüğü — döne döne ilerler, çarptığı düşmana bleed de verir, gerisi Hammer ile aynı.", en:"A bigger Hammer — spins forward and applies bleed on impact, otherwise same as Hammer."}, passive:{type:"globalDamage", value:8} },
+  stormzap:  { active:{tr:"Her 1.5 saniyede bir bulut belirir, her bulut belirdiğinde bir zap şansı var. (Cooldown'u bilinen tek element: 1.5sn.)", en:"A cloud appears every 1.5 seconds, each one with a chance to zap. (The only element with a known exact cooldown: 1.5s.)"}, passive:{type:"globalDamage", value:8} },
+  mjolnir:   { active:{tr:"Warhammer gibi ama bleed yerine zap/chain lightning verir, gerisi aynı.", en:"Like Warhammer, but deals zap/chain lightning instead of bleed, otherwise the same."}, passive:{type:"globalDamage", value:10} },
+
+  // the six below have no player-reported % passive yet — active ability text below is translated
+  // directly from the official APK description (see APK_STATS), not a guess
+  cactus:    { active:{tr:"Rastgele beliren, dikenli bir engel.", en:"Randomly spawned obstacle with stabby spikes."}, passive:null },
+  crater:    { active:{tr:"Meteor rastgele bir düşmana çarpar, arkasında yanan bir krater bırakır.", en:"Meteor strikes a random enemy leaving a burning crater in its wake."}, passive:null },
+  excalibur: { active:{tr:"En yüksek HP'li düşmanın üzerine %20 kritik şansıyla düşer.", en:"Falls upon the highest-HP enemy with a 20% critical chance."}, passive:null },
+  laser:     { active:{tr:"Düşmana kilitlenen bir ışın gönderir, zamanla artan hasar verir.", en:"Fires a beam that locks onto enemies, dealing more damage over time."}, passive:null },
+  moat:      { active:{tr:"Geçen düşmanları ciddi şekilde yavaşlatan ve hasar veren bir hendek.", en:"A trench that severely slows and damages passing enemies."}, passive:null },
+  rainbow:   { active:{tr:"%20 confuse şansıyla hasar veren renkli bir gökkuşağı alanı.", en:"Colorful area of damaging rainbow with a 20% chance to confuse."}, passive:null },
+};
+
+const TIER_NAMES_ALL = {
+  tr: {0:"Temel Elementler",1:"Tier 1",2:"Tier 2",3:"Tier 3",4:"Tier 4",5:"Tier 5"},
+  en: {0:"Base Elements",1:"Tier 1",2:"Tier 2",3:"Tier 3",4:"Tier 4",5:"Tier 5"}
+};
+function tierName(t){ return TIER_NAMES_ALL[LANG][t]; }
+function passiveLabel(p){
+  if(!p) return null;
+  return `+${p.value}% ${PASSIVE_TYPES[p.type][LANG]}`;
+}
+
+// combat role, derived purely from real APK stats (no hand-tagging) — same logic idea as a peer's tool,
+// reimplemented here against our own data
+const ROLE_INFO = {
+  support:  { tr:"Saf destek",        en:"Pure support",     dtr:"Hasar vermez — heal, shield ya da buff verir.", den:"Deals no damage — heals, shields, or buffs." },
+  zone:     { tr:"Kalıcı alan",       en:"Persistent zone",  dtr:"Cooldown'u yok — bir alanı kaplayıp sürekli hasar verir.", den:"No cooldown — occupies an area and damages continuously." },
+  tick:     { tr:"Hızlı vuruş",       en:"Rapid tick",       dtr:"Saniyenin altında cooldown — düşük hasar ama çok yüksek uptime.", den:"Sub-second cooldown — low damage per hit, very high uptime." },
+  burst:    { tr:"Ağır vuruş",        en:"Heavy burst",      dtr:"Uzun cooldown, büyük tek vuruşlar.", den:"Long cooldown, big single hits." },
+  guard:    { tr:"Yakın nöbetçi",     en:"Close guard",      dtr:"Çok kısa menzil — sadece slotuna yakın alanı kapsar.", den:"Very short range — only covers ground near its slot." },
+  attacker: { tr:"Standart saldırgan",en:"Standard attacker",dtr:"Orta cooldown'lu klasik hasar.", den:"Conventional damage on a moderate cooldown." },
+};
+function roleOf(id){
+  const s = APK_STATS[id] && APK_STATS[id].base;
+  if(!s) return null;
+  if(s.damage===0) return 'support';
+  if(s.cooldown===0) return 'zone';
+  if(s.cooldown<=0.5) return 'tick';
+  if(s.cooldown>=6) return 'burst';
+  if(s.range<=10) return 'guard';
+  return 'attacker';
+}
+function roleLabel(id){
+  const r = roleOf(id);
+  return r ? ROLE_INFO[r][LANG] : null;
+}
+
+
+// ---------- I18N ----------
+let LANG = 'tr';
+
+const STRINGS = {
+  tr:{
+    eyebrow:"Patch 1.5 · Temmuz 2026 Overhaul",
+    subtitle:"4 temel elementten Mjolnir'e kadar tüm bilinen kombinasyonlar. Tier'e göre gruplanmış, alfabetik sıralı — ve aşağıdaki sunakta gerçekten craft edebilirsin.",
+    altarTitle:"⚗ Crafting Altarı",
+    combine:"Combine",
+    randomTry:"🎲 Rastgele dene",
+    clear:"Temizle",
+    resetInv:"Envanteri sıfırla",
+    invLabel:"Envanterin (tıkla → slota koy)",
+    autoDiscoverLabel:"⚡ Otomatik keşfet (tüm elementleri hemen aç, tekrar tekrar craftlamana gerek kalmasın)",
+    slotLabel:"slot",
+    fieldTitle:"🛡 Saha Optimizasyonu · maksimum 5 birim",
+    tablePlaceholder:"Crafting table'ındaki elementleri yaz, virgülle ayır — örn: fire, water, stone, glass, lightning",
+    calcFieldBtn:"Optimal 5'i hesapla",
+    fieldSummaryDefault:"Table'ını yaz ve hesapla — sahip olduğun elementlerin en yüksek tier'li 5 tanesini seçer.",
+    fieldListShow:"📜 Tırmanabileceğin tüm elementleri göster",
+    fieldListHide:"📜 Listeyi gizle",
+    ownedTag:"✓ elimde",
+    craftedTag:"🔧 tırmanarak",
+    syncBtn:"⇪ Bu tabloyu Crafting Altarı envanterine yükle",
+    searchPlaceholder:"Element ara… (örn. lightning, sea, vortex)",
+    spoilerLabel:"Sadece keşfettiklerimi göster (spoiler modu)",
+    baseTagCard:"temel element",
+    detailTier:"Tier",
+    detailRecipe:"Recipe",
+    detailMana:"Mana",
+    manaUnknown:"bilinmiyor",
+    activeLabel:"⚔️ Aktif Yetenek",
+    passiveLabel:"🛡️ Pasif",
+    passiveUnreported:"Henüz bildirilmedi",
+    showApk:"📊 Gerçek Oyun Verisi (APK)",
+    hideApk:"📊 Oyun Verisini Gizle",
+    showEvo:"⬆️ Evolutionlar",
+    hideEvo:"⬆️ Evolutionları Gizle",
+    levelLabel:"Seviye",
+    noEvolutions:"Bu elementin evolution'ı yok.",
+    evoStackNote:"Not: evolution'lar birikimli — Seviye 2'deysen hem Seviye 1'in hem Seviye 2'nin etkisine sahipsin.",
+    colDamageShort:"DMG",
+    colCooldownShort:"CD",
+    navCompare:"⚖️ Kıyasla",
+    compareIntro:"İki elementi gerçek APK verisiyle (mana, damage, cooldown, DPS, evolution sayısı) yan yana karşılaştır.",
+    manaEfficiency:"Mana Verimliliği (DPS/mana)",
+    colSellPrice:"Satış Fiyatı",
+    tickNote:"* Cooldown'u 0 olan (sürekli etkili) elementlerde DPS, tick_rate üzerinden hesaplanır.",
+    modeCombat:"⚔️ Savaş Gücü",
+    colDamage:"DMG",
+    colDPS:"DPS",
+    constantsLine:(startMana,startSlots,maxSlots,waves,perWave)=>`Başlangıç: ${startMana} mana, ${startSlots}/${maxSlots} slot açık. Her chapter ${waves} wave, wave başına +${perWave} max mana.`,
+    detailUsedIn:"Kullanılıyor",
+    noUsedIn:"henüz hiçbir recipe'de kullanılmıyor (şu an tavan)",
+    showTree:"🌳 Craft tree'yi göster",
+    hideTree:"🌳 Craft tree'yi gizle",
+    baseTag:"temel",
+    altRecipe:"alternatif",
+    howToCraft:"🧭 Nasıl craftlarım?",
+    pathAlready:"Bu zaten envanterinde.",
+    pathDirect:"Doğrudan envanterindeki elementlerle craftlanabilir.",
+    stepsIntro:(n)=>`Sırayla ${n} adım gerekiyor:`,
+    autoCraftBtn:"⚡ Şimdi otomatik craftla",
+    autoCraftDone:(name)=>`${name} — otomatik craft tamamlandı!`,
+    resultKnown:(name)=>`${name} — zaten envanterinde`,
+    resultNew:(name)=>`${name} — yeni keşif!`,
+    resultFail:"✕ Reaksiyon yok",
+    resultLocked:"Bu element kilitli — açılana kadar craftlanamıyor ya da ingredient olarak kullanılamıyor.",
+    pathBlockedByLock:"Bu zincirde kilitli bir element var, yol tamamlanamıyor.",
+    lockModeLabel:"🔒 Lock modu (tıkla kilitle/aç)",
+    resultBugged:(name)=>`${name} — v1.5'te bu formülle craft edilemiyor (bilinen bug)`,
+    pathBugged:"Bu elementin recipe'si v1.5'te bugged, şu an craftlanamıyor.",
+    footer:"reddit.com/r/TowerDefense yorumlarından derlenen v1.5 element listesi · Infinite Crafter (TD)",
+    unknownEls:(list)=>`Tanınmayan element(ler): ${list}`,
+    fieldSummary:(total,filled)=>`Tablonda ${total} birim var — bunlarla sahaya ${filled}/5 birim çıkarabiliyorsun (tıkla → detay).`,
+    fieldEmpty:"Tabloda tanınan hiçbir element yok — yazdıklarını kontrol et.",
+    maskedTitle:"❔ ???",
+    maskedSub:"henüz keşfedilmedi",
+    syncedMsg:"Crafting table, Altar envanterine yüklendi.",
+    progress:(d,total)=>`${d} / ${total} element keşfedildi`,
+    suggestLabel:"💡 Sıradaki en iyi keşif",
+    queueLabel:"🎯 Hedef Kuyruğu",
+    queueAddBtn:"+ Ekle",
+    queueEmpty:"Kuyruk boş — bir hedef ekle, elindekine göre otomatik sıralasın.",
+    queueHave:"elde",
+    queueBlocked:"kilitli element engelliyor",
+    queueSteps:(n)=> n===0 ? "hazır" : `${n} adım kaldı`,
+    navGrimoire:"📖 Grimoire",
+    navPriority:"🎯 Memorize Önceliği",
+    priorityIntro:'Her turda 3 rastgele element geliyor — çoğunlukla 4 temel elementten, ama "memorize" mekaniğiyle diğer elementlerin de gelme ihtimali var (tier yükseldikçe bu ihtimal ciddi düşüyor). Aşağıda her tier için, elementleri <b>hangisini önce memorize etmelisin</b> sırasına göre listeledim.',
+    legendVersLabel:"Çok yönlülük",
+    legendVersDesc:"— kaç farklı recipe'de ingredient olarak kullanılıyor",
+    legendReachLabel:"Üst tier'e açılım",
+    legendReachDesc:"— bunlardan kaçı kendinden YÜKSEK tier'e ait",
+    legendCostLabel:"Mana Maliyeti",
+    legendCostDesc:"— sahaya sürmek için gereken mana (APK'dan çıkarılmış gerçek değerler)",
+    modeEfficiency:"⚡ Verimlilik",
+    modeValue:"💎 Memorize Değeri",
+    modeExplain:"Verimlilik: ucuz + çok yönlü + üst tier açan elementleri önce öner (erken oyunda en hızlı ilerleme). Memorize Değeri: pahalı ama çok kullanılan elementleri öne çıkarır. Savaş Gücü: crafting'i unutup direkt gerçek DPS/mana oranına bakar (sahada en güçlü olan ne).",
+    colElement:"Element",
+    colVersatility:"Yönlülük",
+    colReach:"Üst Tier",
+    colCost:"Mana",
+    colScore:"Skor",
+    colTier:"Tier",
+    colRole:"Rol",
+    detailRole:"Rol",
+    playerLevelLabel:"⭐ Seviyen",
+    viewByTier:"📑 Tier Bazlı",
+    viewGlobal:"🌐 Global Sıralama",
+    filterAll:"Hepsi",
+    expandAll:"▾ Tümünü Aç",
+    collapseAll:"▸ Tümünü Kapat",
+    navCheatsheet:"📋 Cheat Sheet",
+    cheatIntro:"Tüm elementlerin tek sayfalık, yazdırılabilir referansı — maç sırasında telefonda açık tutmak ya da PDF olarak kaydetmek için.",
+    printBtn:"🖨️ Yazdır / PDF Kaydet",
+    downloadTxtBtn:"⬇️ .txt indir",
+    healthCheckBtn:"🩺 Veri Sağlık Kontrolü",
+    healthOk:"✅ Her şey temiz — kopuk zincir ya da bilinmeyen ingredient bulunamadı.",
+    healthBad:(n)=>`⚠️ ${n} sorun bulundu:`,
+    healthBroken:(name,ref)=>`${name}: bilinmeyen ingredient referansı '${ref}'`,
+    healthOrphan:(name)=>`${name}: 4 temel elementten hiçbir zincirle ulaşılamıyor (kopuk element)`,
+    healthDuplicate:(a,b,names)=>`Aynı recipe (${a} + ${b}) birden fazla elemente atanmış: ${names}`,
+    knownBugsTitle:"Bilinen v1.5 Bug'ları",
+    battlefieldTitle:"🗺️ Battlefield Nasıl Çalışıyor?",
+    estimatedCostTitle:"Gerçek mana verisi yok — craft-maliyeti tahmini kullanıldı",
+    notesLabel:"📝 Not",
+    notesPlaceholder:"Bu element hakkında kendi gözlemlerin... (ör: AoE değil single target)",
+  },
+  en:{
+    eyebrow:"Patch 1.5 · July 2026 Overhaul",
+    subtitle:"Every known combination from the 4 base elements up to Mjolnir. Grouped by tier, sorted alphabetically — and you can actually craft on the altar below.",
+    altarTitle:"⚗ Crafting Altar",
+    combine:"Combine",
+    randomTry:"🎲 Random try",
+    clear:"Clear",
+    resetInv:"Reset inventory",
+    invLabel:"Your inventory (click → place in slot)",
+    autoDiscoverLabel:"⚡ Auto-discover (unlock everything immediately, no need to craft it all by hand)",
+    slotLabel:"slot",
+    fieldTitle:"🛡 Field Optimizer · max 5 units",
+    tablePlaceholder:"Type the elements on your crafting table, comma separated — e.g. fire, water, stone, glass, lightning",
+    calcFieldBtn:"Calculate optimal 5",
+    fieldSummaryDefault:"Type your table and calculate — picks the 5 highest-tier elements you actually own.",
+    fieldListShow:"📜 Show everything you can climb to",
+    fieldListHide:"📜 Hide list",
+    ownedTag:"✓ owned",
+    craftedTag:"🔧 by climbing",
+    syncBtn:"⇪ Load this table into the Crafting Altar inventory",
+    searchPlaceholder:"Search elements… (e.g. lightning, sea, vortex)",
+    spoilerLabel:"Show only what I've discovered (spoiler mode)",
+    baseTagCard:"base element",
+    detailTier:"Tier",
+    detailRecipe:"Recipe",
+    detailMana:"Mana",
+    manaUnknown:"unknown",
+    activeLabel:"⚔️ Active Ability",
+    passiveLabel:"🛡️ Passive",
+    passiveUnreported:"Not reported yet",
+    showApk:"📊 Real Game Data (APK)",
+    hideApk:"📊 Hide Game Data",
+    showEvo:"⬆️ Evolutions",
+    hideEvo:"⬆️ Hide Evolutions",
+    levelLabel:"Level",
+    noEvolutions:"This element has no evolutions.",
+    evoStackNote:"Note: evolutions stack — at Level 2 you have both Level 1's and Level 2's effects.",
+    colDamageShort:"DMG",
+    colCooldownShort:"CD",
+    navCompare:"⚖️ Compare",
+    compareIntro:"Compare two elements side by side using real APK data (mana, damage, cooldown, DPS, evolution count).",
+    manaEfficiency:"Mana Efficiency (DPS/mana)",
+    colSellPrice:"Sell Price",
+    tickNote:"* For continuous-effect elements (cooldown = 0), DPS is calculated from tick_rate instead.",
+    modeCombat:"⚔️ Combat Power",
+    colDamage:"DMG",
+    colDPS:"DPS",
+    constantsLine:(startMana,startSlots,maxSlots,waves,perWave)=>`Start: ${startMana} mana, ${startSlots}/${maxSlots} slots open. Each chapter has ${waves} waves, +${perWave} max mana per wave.`,
+    detailUsedIn:"Used in",
+    noUsedIn:"not used in any recipe yet (currently a ceiling element)",
+    showTree:"🌳 Show craft tree",
+    hideTree:"🌳 Hide craft tree",
+    baseTag:"base",
+    altRecipe:"alternate",
+    howToCraft:"🧭 How do I craft this?",
+    pathAlready:"You already have this.",
+    pathDirect:"Directly craftable from what's in your inventory.",
+    stepsIntro:(n)=>`${n} step${n>1?'s':''} needed, in order:`,
+    autoCraftBtn:"⚡ Auto-craft now",
+    autoCraftDone:(name)=>`${name} — auto-craft complete!`,
+    resultKnown:(name)=>`${name} — already in inventory`,
+    resultNew:(name)=>`${name} — new discovery!`,
+    resultFail:"✕ No reaction",
+    resultLocked:"This element is locked — can't be crafted or used as an ingredient until unlocked.",
+    pathBlockedByLock:"This chain passes through a locked element, so the path can't be completed.",
+    lockModeLabel:"🔒 Lock mode (click to lock/unlock)",
+    resultBugged:(name)=>`${name} — doesn't craft with this formula in v1.5 (known bug)`,
+    pathBugged:"This element's recipe is bugged in v1.5 — it can't currently be crafted.",
+    footer:"v1.5 element list compiled from reddit.com/r/TowerDefense comments · Infinite Crafter (TD)",
+    unknownEls:(list)=>`Unrecognized element(s): ${list}`,
+    fieldSummary:(total,filled)=>`You have ${total} units on your table — that's enough to field ${filled}/5 units (click → detail).`,
+    fieldEmpty:"No recognized elements in the table — double-check what you typed.",
+    maskedTitle:"❔ ???",
+    maskedSub:"not discovered yet",
+    syncedMsg:"Crafting table loaded into the Altar inventory.",
+    progress:(d,total)=>`${d} / ${total} elements discovered`,
+    suggestLabel:"💡 Next best discovery",
+    queueLabel:"🎯 Target Queue",
+    queueAddBtn:"+ Add",
+    queueEmpty:"Queue is empty — add a target and it'll auto-rank against what you have.",
+    queueHave:"owned",
+    queueBlocked:"blocked by a locked element",
+    queueSteps:(n)=> n===0 ? "ready" : `${n} step${n>1?'s':''} left`,
+    navGrimoire:"📖 Grimoire",
+    navPriority:"🎯 Memorize Priority",
+    priorityIntro:'Each turn gives you 3 random elements — mostly the 4 base elements, but the "memorize" mechanic gives other elements a chance to show up too (that chance drops hard as tier goes up). Below, for each tier, elements are ranked by <b>which ones you should memorize first</b>.',
+    legendVersLabel:"Versatility",
+    legendVersDesc:"— how many different recipes use it as an ingredient",
+    legendReachLabel:"Higher-tier reach",
+    legendReachDesc:"— how many of those are STRICTLY higher tier than it",
+    legendCostLabel:"Mana Cost",
+    legendCostDesc:"— mana needed to field it (real values extracted from the game APK)",
+    modeEfficiency:"⚡ Efficiency",
+    modeValue:"💎 Memorize Value",
+    modeExplain:"Efficiency: favors cheap + versatile + tier-opening elements first (fastest early progress). Memorize Value: favors expensive-but-widely-used elements. Combat Power: ignores crafting entirely, ranks purely by real DPS/mana (what's actually strongest on the field).",
+    colElement:"Element",
+    colVersatility:"Versatility",
+    colReach:"Higher Tier",
+    colCost:"Mana",
+    colScore:"Score",
+    colTier:"Tier",
+    colRole:"Role",
+    detailRole:"Role",
+    playerLevelLabel:"⭐ Your Level",
+    viewByTier:"📑 By Tier",
+    viewGlobal:"🌐 Global Ranking",
+    filterAll:"All",
+    expandAll:"▾ Expand All",
+    collapseAll:"▸ Collapse All",
+    navCheatsheet:"📋 Cheat Sheet",
+    cheatIntro:"A single-page, printable reference of every element — keep it open on your phone mid-match or save it as a PDF.",
+    printBtn:"🖨️ Print / Save PDF",
+    downloadTxtBtn:"⬇️ Download .txt",
+    healthCheckBtn:"🩺 Data Health Check",
+    healthOk:"✅ Everything's clean — no broken chains or unknown ingredients found.",
+    healthBad:(n)=>`⚠️ ${n} issue(s) found:`,
+    healthBroken:(name,ref)=>`${name}: unknown ingredient reference '${ref}'`,
+    healthOrphan:(name)=>`${name}: unreachable from the 4 base elements by any chain (orphaned)`,
+    healthDuplicate:(a,b,names)=>`The same recipe (${a} + ${b}) is assigned to more than one element: ${names}`,
+    knownBugsTitle:"Known v1.5 Bugs",
+    battlefieldTitle:"🗺️ How the Battlefield Works",
+    estimatedCostTitle:"No real mana data yet — using the craft-cost estimate instead",
+    notesLabel:"📝 Note",
+    notesPlaceholder:"Your own observations about this element... (e.g. single-target, not AoE)",
+  }
+};
+function T(key){ return STRINGS[LANG][key]; }
+
+function setLang(lang){
+  LANG = lang;
+  document.documentElement.lang = lang;
+  document.querySelectorAll(".lang-toggle button").forEach(b=> b.classList.toggle("active", b.dataset.lang===lang));
+
+  document.getElementById("eyebrowText").textContent = T("eyebrow");
+  document.getElementById("subText").textContent = T("subtitle");
+  document.getElementById("altarTitleText").textContent = T("altarTitle");
+  document.getElementById("combineBtn").textContent = T("combine");
+  document.getElementById("randomBtn").textContent = T("randomTry");
+  document.getElementById("clearBtn").textContent = T("clear");
+  document.getElementById("resetInvBtn").textContent = T("resetInv");
+  document.getElementById("invLabelText").textContent = T("invLabel");
+  document.getElementById("autoDiscoverLabelText").textContent = T("autoDiscoverLabel");
+  document.getElementById("fieldTitleText").textContent = T("fieldTitle");
+  document.getElementById("tableInput").placeholder = T("tablePlaceholder");
+  document.getElementById("calcFieldBtn").textContent = T("calcFieldBtn");
+  document.getElementById("syncBtn").textContent = T("syncBtn");
+  document.getElementById("search").placeholder = T("searchPlaceholder");
+  document.getElementById("spoilerLabelText").textContent = T("spoilerLabel");
+  document.getElementById("lockModeLabelText").textContent = T("lockModeLabel");
+  document.getElementById("playerLevelLabel").textContent = T("playerLevelLabel");
+  document.getElementById("detailRoleLabel").textContent = T("detailRole");
+  document.getElementById("queueLabelText").textContent = T("queueLabel");
+  document.getElementById("queueAddBtn").textContent = T("queueAddBtn");
+  document.getElementById("detailTierLabel").textContent = T("detailTier");
+  document.getElementById("detailManaLabel").textContent = T("detailMana");
+  document.getElementById("activeLabelText").textContent = T("activeLabel");
+  document.getElementById("passiveLabelText").textContent = T("passiveLabel");
+  document.getElementById("detailRecipeLabel").textContent = T("detailRecipe");
+  document.getElementById("detailUsedInLabel").textContent = T("detailUsedIn");
+  document.getElementById("howToCraftBtn").textContent = T("howToCraft");
+  document.getElementById("footerText").textContent = T("footer");
+
+  document.getElementById("navGrimoire").textContent = T("navGrimoire");
+  document.getElementById("navPriority").textContent = T("navPriority");
+  document.getElementById("priorityIntroText").innerHTML = T("priorityIntro");
+  document.getElementById("legendVersLabel").textContent = T("legendVersLabel");
+  document.getElementById("legendVersDesc").textContent = T("legendVersDesc");
+  document.getElementById("legendReachLabel").textContent = T("legendReachLabel");
+  document.getElementById("legendReachDesc").textContent = T("legendReachDesc");
+  document.getElementById("legendCostLabel").textContent = T("legendCostLabel");
+  document.getElementById("legendCostDesc").textContent = T("legendCostDesc");
+  document.getElementById("modeEfficiency").textContent = T("modeEfficiency");
+  document.getElementById("modeValue").textContent = T("modeValue");
+  document.getElementById("modeExplainText").textContent = T("modeExplain");
+  document.getElementById("viewByTier").textContent = T("viewByTier");
+  document.getElementById("viewGlobal").textContent = T("viewGlobal");
+  document.getElementById("filterAll").textContent = T("filterAll");
+  document.getElementById("expandAllBtn").textContent = T("expandAll");
+  document.getElementById("collapseAllBtn").textContent = T("collapseAll");
+  document.getElementById("navCheatsheet").textContent = T("navCheatsheet");
+  document.getElementById("navCompare").textContent = T("navCompare");
+  document.getElementById("compareIntroText").textContent = T("compareIntro");
+  document.getElementById("levelBaseBtn").textContent = "🔹 " + (LANG==='tr' ? "Base Seviye" : "Base Level");
+  document.getElementById("levelMaxBtn").textContent = T("showEvo").replace("Evolutionlar","Max Evolution").replace("Evolutions","Max Evolution");
+  document.getElementById("modeCombat").textContent = T("modeCombat");
+  if(currentPage==='compare'){ renderCompare(); }
+  document.getElementById("cheatIntroText").textContent = T("cheatIntro");
+  document.getElementById("printBtn").textContent = T("printBtn");
+  document.getElementById("downloadTxtBtn").textContent = T("downloadTxtBtn");
+  document.getElementById("healthCheckBtn").textContent = T("healthCheckBtn");
+  document.getElementById("healthCheckResult").classList.remove("show");
+  document.getElementById("battlefieldTitle").textContent = T("battlefieldTitle");
+  if(battlefieldOpen) document.getElementById("battlefieldBox").textContent = BATTLEFIELD_INFO[LANG];
+  document.getElementById("notesLabel").textContent = T("notesLabel");
+  document.getElementById("dNoteInput").placeholder = T("notesPlaceholder");
+  if(currentPage==='priority'){ renderPriorityTables(); }
+  if(currentPage==='cheatsheet'){ renderCheatSheet(); }
+
+  document.getElementById("fieldListToggle").textContent = T("fieldListShow");
+  document.getElementById("fieldReachableList").classList.remove("show");
+
+  // re-render everything dynamic so it picks up the new language
+  renderSlots();
+  renderBrowser();
+  if(currentDetailId){ showDetail(currentDetailId); }
+  if(document.getElementById("tableInput").value.trim()){ calcField(); }
+  else { document.getElementById("fieldSummary").textContent = T("fieldSummaryDefault"); }
+}
+
+// build display name + id list
+const ELEMENTS = {};
+Object.keys(RAW).forEach(id=>{
+  const d = RAW[id];
+  ELEMENTS[id] = {
+    id, tier:d.tier, recipes:d.recipes,
+    name: d.name || (id.charAt(0).toUpperCase()+id.slice(1)).replace(/_/g," ")
+  };
+});
+
+// reverse lookup: what does this element get used to craft?
+const USED_IN = {};
+Object.values(ELEMENTS).forEach(el=>{
+  el.recipes.forEach(([a,b])=>{
+    [a,b].forEach(ing=>{
+      USED_IN[ing] = USED_IN[ing] || new Set();
+      USED_IN[ing].add(el.id);
+    });
+  });
+});
+
+function fmtRecipe(el){
+  return el.recipes.map(([a,b])=>`${ELEMENTS[a].name} <span class="plus-sm">+</span> ${ELEMENTS[b].name}`).join(" &nbsp;|&nbsp; ");
+}
+
+// clickable version used only in the detail panel, symmetric to "used in" tags
+function renderRecipeChips(container, el){
+  container.innerHTML = "";
+  el.recipes.forEach((pair,i)=>{
+    if(i>0){
+      const sep = document.createElement("span");
+      sep.innerHTML = "&nbsp;|&nbsp;";
+      sep.style.color = "var(--muted)";
+      container.appendChild(sep);
+    }
+    pair.forEach((ingId,idx)=>{
+      const chip = document.createElement("span");
+      chip.className = "recipe-chip";
+      chip.textContent = ELEMENTS[ingId].name;
+      chip.onclick = ()=> showDetail(ingId);
+      container.appendChild(chip);
+      if(idx===0){
+        const plus = document.createElement("span");
+        plus.className = "plus-sm";
+        plus.textContent = " + ";
+        container.appendChild(plus);
+      }
+    });
+  });
+}
+
+// ---------- CRAFTING ALTAR STATE ----------
+let discovered = new Set(["fire","water","earth","wind"]);
+let slots = [null,null];
+
+function renderInventory(){
+  const grid = document.getElementById("invGrid");
+  grid.innerHTML = "";
+  const sorted = [...discovered].sort((a,b)=> ELEMENTS[a].tier - ELEMENTS[b].tier || ELEMENTS[a].name.localeCompare(ELEMENTS[b].name));
+  sorted.forEach(id=>{
+    const locked = isLocked(id);
+    const chip = document.createElement("div");
+    chip.className = "chip" + (slots.includes(id) ? " selected" : "") + (locked ? " locked" : "");
+    chip.style.borderColor = TIER_COLORS[ELEMENTS[id].tier];
+    chip.innerHTML = `<span>${EMOJI[id]||"◆"}</span><span>${ELEMENTS[id].name}</span>${locked ? `<span class="lock-badge">🔒${gateFor(id)?('Lv'+gateFor(id)):''}</span>` : ''}`;
+    chip.onclick = lockModeOn ? (()=> toggleElementLock(id)) : (()=> placeInSlot(id));
+    grid.appendChild(chip);
+  });
+  const total = Object.keys(ELEMENTS).length;
+  document.getElementById("progress").textContent = T("progress")(discovered.size, total);
+  renderSuggestions();
+  renderQueue();
+}
+
+// ---------- NEXT BEST DISCOVERY ----------
+function computeNextBestDiscovery(){
+  const directlyCraftable = Object.values(ELEMENTS).filter(el=>{
+    if(discovered.has(el.id) || isLocked(el.id)) return false;
+    return el.recipes.some(([a,b])=> discovered.has(a) && discovered.has(b) && !isLocked(a) && !isLocked(b));
+  });
+  return directlyCraftable.map(c=>{
+    const withC = new Set(discovered); withC.add(c.id);
+    let unlockCount = 0;
+    Object.values(ELEMENTS).forEach(e=>{
+      if(discovered.has(e.id) || e.id===c.id) return;
+      const nowCraftable = e.recipes.some(([a,b])=> withC.has(a) && withC.has(b));
+      const alreadyCraftable = e.recipes.some(([a,b])=> discovered.has(a) && discovered.has(b));
+      if(nowCraftable && !alreadyCraftable) unlockCount++;
+    });
+    return { el:c, unlockCount };
+  }).sort((a,b)=> b.unlockCount - a.unlockCount || b.el.tier - a.el.tier || a.el.name.localeCompare(b.el.name));
+}
+
+function renderSuggestions(){
+  const box = document.getElementById("suggestionBox");
+  const results = computeNextBestDiscovery().slice(0,3);
+  if(results.length===0){ box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="sugg-label">${T("suggestLabel")}</div>` +
+    results.map(r=>
+      `<span class="sugg-item" onclick="showDetail('${r.el.id}')">${EMOJI[r.el.id]||"◆"} <b>${r.el.name}</b> <span class="sugg-count">+${r.unlockCount}</span></span>`
+    ).join("");
+}
+
+function placeInSlot(id){
+  if(slots[0]===null){ slots[0]=id; }
+  else if(slots[1]===null){ slots[1]=id; }
+  else { slots[0]=id; slots[1]=null; }
+  renderSlots();
+}
+function clearSlot(i){ slots[i]=null; renderSlots(); }
+function resetAltar(){ slots=[null,null]; document.getElementById("result").innerHTML=""; renderSlots(); }
+function resetInventory(){
+  const auto = document.getElementById("autoDiscoverMode").checked;
+  discovered = auto ? new Set(Object.keys(ELEMENTS)) : new Set(["fire","water","earth","wind"]);
+  slots=[null,null]; document.getElementById("result").innerHTML=""; renderSlots(); renderInventory();
+}
+
+function toggleAutoDiscover(){
+  const on = document.getElementById("autoDiscoverMode").checked;
+  discovered = on ? new Set(Object.keys(ELEMENTS)) : new Set(["fire","water","earth","wind"]);
+  slots = [null,null];
+  document.getElementById("result").innerHTML = "";
+  renderSlots();
+  renderBrowser(); // spoiler-mode masking depends on `discovered`, so refresh it too
+}
+
+function renderSlots(){
+  ["slotA","slotB"].forEach((sid,i)=>{
+    const el = document.getElementById(sid);
+    const id = slots[i];
+    if(id){
+      el.classList.add("filled");
+      el.innerHTML = `<span class="ic">${EMOJI[id]||"◆"}</span><span class="lbl">${ELEMENTS[id].name}</span>`;
+    } else {
+      el.classList.remove("filled");
+      el.innerHTML = `<span class="ic">?</span><span class="lbl">${T("slotLabel")} ${i+1}</span>`;
+    }
+  });
+  document.getElementById("combineBtn").disabled = !(slots[0] && slots[1]);
+  renderInventory();
+}
+
+function randomTry(){
+  const pool = [...discovered];
+  slots[0] = pool[Math.floor(Math.random()*pool.length)];
+  slots[1] = pool[Math.floor(Math.random()*pool.length)];
+  document.getElementById("result").innerHTML = "";
+  renderSlots();
+}
+
+function doCombine(){
+  const [a,b] = slots;
+  if(!a||!b) return;
+  const resultEl = document.getElementById("result");
+  if(isLocked(a) || isLocked(b)){
+    resultEl.innerHTML = `<span class="fail">🔒 ${T("resultLocked")}</span>`;
+    return;
+  }
+  let found = null;
+  Object.values(ELEMENTS).forEach(el=>{
+    el.recipes.forEach(([x,y])=>{
+      if((x===a&&y===b)||(x===b&&y===a)) found = el;
+    });
+  });
+  if(found && isLocked(found.id) && !discovered.has(found.id)){
+    resultEl.innerHTML = `<span class="fail">🔒 ${T("resultLocked")}</span>`;
+    return;
+  }
+  if(found && BUGS[found.id]?.type==="recipe" && !discovered.has(found.id)){
+    resultEl.innerHTML = `<span class="fail">🐛 ${T("resultBugged")(found.name)}</span>`;
+    return;
+  }
+  if(found){
+    if(discovered.has(found.id)){
+      resultEl.innerHTML = `<span class="known">${EMOJI[found.id]||"◆"} ${T("resultKnown")(found.name)}</span>`;
+    } else {
+      discovered.add(found.id);
+      resultEl.innerHTML = `<span class="new">${EMOJI[found.id]||"◆"} ${T("resultNew")(found.name)}</span>`;
+      renderInventory();
+    }
+  } else {
+    resultEl.innerHTML = `<span class="fail">${T("resultFail")}</span>`;
+  }
+}
+
+// ---------- BROWSER ----------
+const expandedBrowserTiers = new Set([0,1,2,3,4,5]); // default: all expanded
+
+function toggleBrowserTier(t){
+  if(expandedBrowserTiers.has(t)) expandedBrowserTiers.delete(t); else expandedBrowserTiers.add(t);
+  renderBrowser();
+}
+
+let battlefieldOpen = false;
+function toggleBattlefieldInfo(){
+  battlefieldOpen = !battlefieldOpen;
+  const box = document.getElementById("battlefieldBox");
+  const chevron = document.getElementById("battlefieldChevron");
+  box.style.display = battlefieldOpen ? "block" : "none";
+  box.textContent = BATTLEFIELD_INFO[LANG];
+  chevron.textContent = battlefieldOpen ? "▾" : "▸";
+}
+
+function matchesSearch(e, q){
+  if(!q) return true;
+  if(e.name.toLowerCase().includes(q)) return true;
+  return e.recipes.some(([a,b])=> ELEMENTS[a].name.toLowerCase().includes(q) || ELEMENTS[b].name.toLowerCase().includes(q));
+}
+
+function renderBrowser(){
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const spoilerMode = document.getElementById("spoilerMode").checked;
+  const container = document.getElementById("browser");
+  container.innerHTML = "";
+  for(let t=0; t<=5; t++){
+    const els = Object.values(ELEMENTS)
+      .filter(e=>e.tier===t)
+      .filter(e=> matchesSearch(e, q))
+      .sort((a,b)=>a.name.localeCompare(b.name));
+    if(els.length===0) continue;
+
+    const isOpen = expandedBrowserTiers.has(t);
+    const section = document.createElement("div");
+    section.className = "tier-section";
+    section.innerHTML = `
+      <div class="tier-head" onclick="toggleBrowserTier(${t})">
+        <span class="tier-chevron">${isOpen ? '▾' : '▸'}</span>
+        <span class="tier-dot" style="background:${TIER_COLORS[t]}"></span>
+        <h2>${tierName(t)}</h2>
+        <span class="tier-count">${els.length} element</span>
+      </div>
+      <div class="card-grid" style="display:${isOpen ? 'grid' : 'none'}"></div>
+    `;
+    const grid = section.querySelector(".card-grid");
+    els.forEach(el=>{
+      const isMasked = spoilerMode && t>0 && !discovered.has(el.id);
+      const locked = isLocked(el.id);
+      const card = document.createElement("div");
+      card.className = "card" + (isMasked ? " masked" : "") + (locked ? " locked" : "");
+      card.style.borderLeft = `3px solid ${TIER_COLORS[t]}`;
+      if(isMasked){
+        card.innerHTML = `
+          <div class="card-name">${T("maskedTitle")}</div>
+          <div class="card-recipe">${T("maskedSub")}</div>
+        `;
+      } else {
+        card.innerHTML = `
+          <div class="card-name">${EMOJI[el.id]||"◆"} ${el.name}${BUGS[el.id] ? '<span class="bug-badge" title="v1.5 bug">🐛</span>' : ''}${MANA[el.id]!==undefined ? `<span class="mana-badge">💠${MANA[el.id]}</span>` : ''}${locked ? `<span class="lock-badge" title="locked">🔒${gateFor(el.id)?('Lv'+gateFor(el.id)):''}</span>` : ''}</div>
+          <div class="card-recipe">${t===0 ? `<span class="base-tag">${T("baseTagCard")}</span>` : fmtRecipe(el)}</div>
+        `;
+        card.onclick = lockModeOn ? (()=> toggleElementLock(el.id)) : (()=> showDetail(el.id));
+      }
+      grid.appendChild(card);
+    });
+    container.appendChild(section);
+  }
+}
+
+// ---------- LOCK MODE (real mechanic: elements unlock at gold-star levels — see LEVEL_GATES) ----------
+const LOCKED = new Set(); // manual overrides, for elements not covered by LEVEL_GATES
+let lockModeOn = false;
+let playerLevel = 16; // player-reported current level; drives automatic gate locking below
+
+function isLocked(id){
+  const gate = LEVEL_GATES[id];
+  if(gate !== undefined && gate > playerLevel) return true;
+  return LOCKED.has(id);
+}
+function gateFor(id){ return LEVEL_GATES[id]; }
+
+function toggleLockMode(){
+  lockModeOn = document.getElementById("lockMode").checked;
+}
+
+function setPlayerLevel(v){
+  const n = Math.max(1, Math.min(GAME_CONSTANTS.maxGoldStarLevel, parseInt(v,10) || 1));
+  playerLevel = n;
+  document.getElementById("playerLevelInput").value = n;
+  renderBrowser();
+  renderInventory();
+}
+
+function toggleElementLock(id){
+  const gate = LEVEL_GATES[id];
+  if(gate !== undefined && gate > playerLevel) return; // still gated by level — can't manually override that
+  if(LOCKED.has(id)) LOCKED.delete(id); else LOCKED.add(id);
+  renderBrowser();
+  renderInventory();
+}
+
+let currentDetailId = null;
+const elementNotes = {}; // session-only free-text notes, keyed by element id
+
+function saveNote(){
+  if(!currentDetailId) return;
+  const val = document.getElementById("dNoteInput").value;
+  if(val.trim()) elementNotes[currentDetailId] = val;
+  else delete elementNotes[currentDetailId];
+}
+
+function showDetail(id){
+  currentDetailId = id;
+  const el = ELEMENTS[id];
+  document.getElementById("dName").innerHTML = `${EMOJI[id]||"◆"} ${el.name}`;
+  document.getElementById("dTier").textContent = tierName(el.tier);
+  document.getElementById("dTier").style.color = TIER_COLORS[el.tier];
+
+  const manaEl = document.getElementById("dMana");
+  manaEl.textContent = MANA[id] !== undefined ? MANA[id] : T("manaUnknown");
+  manaEl.style.color = MANA[id] !== undefined ? "var(--ink)" : "var(--muted)";
+
+  const roleRow = document.getElementById("dRoleRow");
+  const role = roleOf(id);
+  if(role){
+    roleRow.style.display = "block";
+    document.getElementById("dRole").textContent = ROLE_INFO[role][LANG];
+    document.getElementById("dRole").title = ROLE_INFO[role][LANG==='tr'?'dtr':'den'];
+  } else {
+    roleRow.style.display = "none";
+  }
+
+  const activeRow = document.getElementById("dActiveRow");
+  const passiveRow = document.getElementById("dPassiveRow");
+  const abilities = ABILITIES[id];
+  if(abilities){
+    activeRow.style.display = "block";
+    document.getElementById("dActive").textContent = abilities.active[LANG];
+    if(abilities.passive){
+      passiveRow.style.display = "block";
+      document.getElementById("dPassive").textContent = passiveLabel(abilities.passive);
+    } else {
+      passiveRow.style.display = "block";
+      document.getElementById("dPassive").textContent = T("passiveUnreported");
+    }
+  } else {
+    activeRow.style.display = "none";
+    passiveRow.style.display = "none";
+  }
+
+  const apkBtn = document.getElementById("apkToggleBtn");
+  const apkBox = document.getElementById("dApk");
+  apkBox.classList.remove("show");
+  apkBox.innerHTML = "";
+  if(APK_STATS[id]){
+    apkBtn.style.display = "inline-block";
+    apkBtn.textContent = T("showApk");
+  } else {
+    apkBtn.style.display = "none";
+  }
+
+  const evoBtn = document.getElementById("evoToggleBtn");
+  const evoBox = document.getElementById("dEvo");
+  evoBox.classList.remove("show");
+  evoBox.innerHTML = "";
+  if(APK_STATS[id]){
+    evoBtn.style.display = "inline-block";
+    evoBtn.textContent = T("showEvo");
+  } else {
+    evoBtn.style.display = "none";
+  }
+
+  const bugBox = document.getElementById("dBug");
+  if(BUGS[id]){
+    bugBox.style.display = "block";
+    bugBox.textContent = `🐛 ${BUGS[id][LANG]}`;
+  } else {
+    bugBox.style.display = "none";
+  }
+
+  if(el.tier===0){
+    document.getElementById("dRecipeRow").style.display="none";
+  } else {
+    document.getElementById("dRecipeRow").style.display="block";
+    renderRecipeChips(document.getElementById("dRecipe"), el);
+  }
+  const usedInSet = USED_IN[id];
+  const usedInDiv = document.getElementById("dUsedIn");
+  usedInDiv.innerHTML = "";
+  if(usedInSet && usedInSet.size){
+    [...usedInSet].sort().forEach(uid=>{
+      const span = document.createElement("span");
+      span.className = "clickable";
+      span.textContent = `${EMOJI[uid]||"◆"} ${ELEMENTS[uid].name}`;
+      span.onclick = ()=> showDetail(uid);
+      usedInDiv.appendChild(span);
+    });
+  } else {
+    usedInDiv.innerHTML = `<span style="opacity:.5">${T("noUsedIn")}</span>`;
+  }
+
+  // reset tree + path panels for the newly opened element
+  const treeBox = document.getElementById("dTree");
+  treeBox.classList.remove("show");
+  treeBox.innerHTML = "";
+  document.getElementById("treeToggleBtn").textContent = T("showTree");
+  document.getElementById("treeToggleBtn").style.display = el.tier===0 ? "none" : "inline-block";
+  const pathBox = document.getElementById("dPath");
+  pathBox.classList.remove("show");
+  pathBox.innerHTML = "";
+
+  document.getElementById("dNoteInput").value = elementNotes[id] || "";
+
+  document.getElementById("detail").classList.add("show");
+  document.getElementById("detail").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+function closeDetail(){ document.getElementById("detail").classList.remove("show"); }
+
+// ---------- CRAFT TREE (recursive, down to base elements) ----------
+function toggleApkStats(){
+  const box = document.getElementById("dApk");
+  const btn = document.getElementById("apkToggleBtn");
+  if(!box.classList.contains("show")){
+    const s = APK_STATS[currentDetailId].base;
+    box.innerHTML = `
+      <span class="apk-desc">"${s.description}"</span>
+      <div class="apk-stat-grid">
+        <div><span class="k">Damage</span><span class="v">${s.damage}</span></div>
+        <div><span class="k">Cooldown</span><span class="v">${s.cooldown}s</span></div>
+        <div><span class="k">Range</span><span class="v">${s.range}</span></div>
+        <div><span class="k">Tick Rate</span><span class="v">${s.tick_rate}</span></div>
+        <div><span class="k">Passive CD</span><span class="v">${s.passive_cooldown}</span></div>
+        <div><span class="k">Sell Price</span><span class="v">💰${s.sell_price}</span></div>
+      </div>
+    `;
+    box.classList.add("show");
+    btn.textContent = T("hideApk");
+  } else {
+    box.classList.remove("show");
+    btn.textContent = T("showApk");
+  }
+}
+
+function toggleEvolutions(){
+  const box = document.getElementById("dEvo");
+  const btn = document.getElementById("evoToggleBtn");
+  if(!box.classList.contains("show")){
+    const upgrades = APK_STATS[currentDetailId].upgrades;
+    const base = APK_STATS[currentDetailId].base;
+    const stackNote = upgrades.length ? `<div class="evo-stacknote">${T("evoStackNote")}</div>` : '';
+    box.innerHTML = stackNote + upgrades.map(u=>{
+      const dmgDelta = u.damage - base.damage;
+      const cdDelta = u.cooldown - base.cooldown;
+      const deltaStr = `Δ${T("colDamageShort")} ${dmgDelta>=0?'+':''}${dmgDelta} · Δ${T("colCooldownShort")} ${cdDelta>=0?'+':''}${Math.round(cdDelta*100)/100}s`;
+      return `<div class="evo-level">
+        <div class="evo-title">${T("levelLabel")} ${u.level}</div>
+        <div class="evo-desc">"${u.description}"</div>
+        <div class="evo-delta">${deltaStr}</div>
+      </div>`;
+    }).join("") || `<span style="opacity:.6">${T("noEvolutions")}</span>`;
+    box.classList.add("show");
+    btn.textContent = T("hideEvo");
+  } else {
+    box.classList.remove("show");
+    btn.textContent = T("showEvo");
+  }
+}
+
+function toggleTree(){
+  const box = document.getElementById("dTree");
+  const btn = document.getElementById("treeToggleBtn");
+  if(!box.classList.contains("show")){
+    box.innerHTML = buildTreeHTML(currentDetailId, new Set());
+    box.classList.add("show");
+    btn.textContent = T("hideTree");
+  } else {
+    box.classList.remove("show");
+    btn.textContent = T("showTree");
+  }
+}
+
+function buildTreeHTML(id, visiting, depth){
+  depth = depth || 0;
+  const el = ELEMENTS[id];
+  const isBase = el.tier===0;
+  const isBugged = !!BUGS[id];
+  let html = `<div class="tnode${isBase?' base':''}">`;
+  html += `<div class="tchip${isBugged?' bugged':''}" style="border-color:${isBugged?'var(--tier3)':TIER_COLORS[el.tier]}" onclick="showDetail('${id}')" title="${isBugged?BUGS[id][LANG]:''}">`;
+  html += `<span>${EMOJI[id]||"◆"}</span><span>${el.name}</span>`;
+  if(isBase) html += `<span class="tbase-tag">${T("baseTag")}</span>`;
+  if(isBugged) html += `<span class="bug-badge">🐛</span>`;
+  html += `</div>`;
+
+  if(!isBase && !visiting.has(id) && depth<12){
+    const nextVisiting = new Set(visiting); nextVisiting.add(id);
+    const [a,b] = el.recipes[0]; // primary recipe path
+    html += `<div class="tchildren">`;
+    html += buildTreeHTML(a, nextVisiting, depth+1);
+    html += buildTreeHTML(b, nextVisiting, depth+1);
+    html += `</div>`;
+    if(el.recipes.length>1){
+      const alt = el.recipes.slice(1).map(([x,y])=>`${ELEMENTS[x].name} + ${ELEMENTS[y].name}`).join(", ");
+      html += `<div class="talt">${T("altRecipe")}: ${alt}</div>`;
+    }
+  }
+  html += `</div>`;
+  return html;
+}
+
+// ---------- CRAFT PATH (ordered steps to reach a target from current inventory) ----------
+function computeCraftPath(id){
+  const steps = [];
+  const seen = new Set();
+  let blocked = false;
+  function visit(elId){
+    if(isLocked(elId)){ blocked = true; return; }
+    if(discovered.has(elId) || seen.has(elId)) return;
+    seen.add(elId);
+    const el = ELEMENTS[elId];
+    if(el.tier===0) return;
+    if(BUGS[elId]?.type==="recipe"){ blocked = true; return; }
+    const [a,b] = el.recipes[0];
+    visit(a); visit(b);
+    steps.push({id:elId, a, b});
+  }
+  visit(id);
+  steps.blocked = blocked;
+  return steps;
+}
+
+function showCraftPath(){
+  const pathBox = document.getElementById("dPath");
+  pathBox.classList.add("show");
+  if(isLocked(currentDetailId) && !discovered.has(currentDetailId)){
+    pathBox.innerHTML = `<span class="none">🔒 ${T("resultLocked")}</span>`;
+    return;
+  }
+  if(BUGS[currentDetailId]?.type==="recipe" && !discovered.has(currentDetailId)){
+    pathBox.innerHTML = `<span class="none">🐛 ${T("pathBugged")}</span>`;
+    return;
+  }
+  const steps = computeCraftPath(currentDetailId);
+  if(discovered.has(currentDetailId)){
+    pathBox.innerHTML = `<span class="none">${T("pathAlready")}</span>`;
+    return;
+  }
+  if(steps.blocked){
+    pathBox.innerHTML = `<span class="none">🔒 ${T("pathBlockedByLock")}</span>`;
+    return;
+  }
+  if(steps.length===0){
+    pathBox.innerHTML = `<span class="none">${T("pathDirect")}</span>`;
+    return;
+  }
+  const list = steps.map((s,i)=>`<li>${i+1}. ${ELEMENTS[s.a].name} + ${ELEMENTS[s.b].name} → <b>${ELEMENTS[s.id].name}</b></li>`).join("");
+  pathBox.innerHTML = `
+    <div>${T("stepsIntro")(steps.length)}</div>
+    <ol>${list}</ol>
+    <button class="auto-craft-btn" onclick="autoCraftPath()">${T("autoCraftBtn")}</button>
+  `;
+}
+
+function autoCraftPath(){
+  autoCraftQueueTarget(currentDetailId);
+  showDetail(currentDetailId); // refresh panel state (now discovered)
+}
+
+// ---------- TARGET QUEUE (multiple goals, live re-ranked against current inventory) ----------
+let queueTargets = [];
+
+function populateQueueSelect(){
+  const sel = document.getElementById("queueSelect");
+  if(sel.options.length) return;
+  populateElementSelect(sel);
+}
+
+function addToQueue(){
+  const sel = document.getElementById("queueSelect");
+  const id = sel.value;
+  if(!id || queueTargets.includes(id)) return;
+  queueTargets.push(id);
+  renderQueue();
+}
+
+function removeFromQueue(id){
+  queueTargets = queueTargets.filter(x=>x!==id);
+  renderQueue();
+}
+
+function autoCraftQueueTarget(id){
+  if(discovered.has(id)) return;
+  const path = computeCraftPath(id);
+  if(path.blocked) return;
+  path.forEach(s=> discovered.add(s.id));
+  discovered.add(id);
+  renderInventory(); // also re-renders the queue + suggestions
+  document.getElementById("result").innerHTML = `<span class="new">${EMOJI[id]||"◆"} ${T("autoCraftDone")(ELEMENTS[id].name)}</span>`;
+}
+
+function renderQueue(){
+  populateQueueSelect();
+  const listEl = document.getElementById("queueList");
+  if(!listEl) return;
+  if(queueTargets.length===0){
+    listEl.innerHTML = `<span class="queue-empty">${T("queueEmpty")}</span>`;
+    return;
+  }
+  const rows = queueTargets.map(id=>{
+    if(discovered.has(id)) return { id, steps:0, blocked:false, have:true };
+    const path = computeCraftPath(id);
+    return { id, steps: path.length, blocked: path.blocked, have:false };
+  }).sort((a,b)=>{
+    if(a.have !== b.have) return a.have ? -1 : 1;
+    if(a.blocked !== b.blocked) return a.blocked ? 1 : -1;
+    return a.steps - b.steps;
+  });
+  listEl.innerHTML = rows.map(r=>{
+    const el = ELEMENTS[r.id];
+    let statusHtml;
+    if(r.have) statusHtml = `<span class="queue-status have">✅ ${T("queueHave")}</span>`;
+    else if(r.blocked) statusHtml = `<span class="queue-status blocked">🔒 ${T("queueBlocked")}</span>`;
+    else statusHtml = `<span class="queue-status">${T("queueSteps")(r.steps)}</span>`;
+    const craftBtn = (!r.have && !r.blocked) ? `<button class="queue-craft-btn" onclick="autoCraftQueueTarget('${r.id}')" title="${T("autoCraftBtn")}">⚡</button>` : '';
+    return `<div class="queue-row">
+      <span class="queue-name" onclick="showPage('grimoire'); showDetail('${r.id}')">${EMOJI[r.id]||"◆"} ${el.name}</span>
+      ${statusHtml}
+      ${craftBtn}
+      <button class="queue-remove-btn" onclick="removeFromQueue('${r.id}')" title="remove">✕</button>
+    </div>`;
+  }).join("");
+}
+
+// ---------- FIELD OPTIMIZER (crafting table → optimal 5-unit loadout) ----------
+function parseTable(){
+  const raw = document.getElementById("tableInput").value;
+  const tokens = raw.split(/[,\n]/).map(t=>t.trim()).filter(Boolean);
+  const ids = []; const unknown = [];
+  tokens.forEach(tok=>{
+    const norm = tok.toLowerCase().replace(/\s+/g,"_");
+    if(ELEMENTS[norm]){ ids.push(norm); return; }
+    const match = Object.values(ELEMENTS).find(e=> e.name.toLowerCase()===tok.toLowerCase());
+    if(match){ ids.push(match.id); return; }
+    unknown.push(tok);
+  });
+  return {ids, unknown};
+}
+
+let lastTableIds = [];
+
+// build a quantity multiset from the raw typed tokens (repeats = more units, e.g. "fire, fire, fire" = 3x fire)
+function buildCounts(ids){
+  const counts = {};
+  ids.forEach(id=> counts[id] = (counts[id]||0) + 1);
+  return counts;
+}
+
+// tries to produce exactly 1 unit of `id`, ACTUALLY CONSUMING ingredients from `counts` on success.
+// this is the core fix: crafting something spends its ingredients — they don't stay reusable forever.
+function canProduce(id, counts){
+  if(isLocked(id)) return false; // v1.5: level-gated, can't craft or use until unlocked — even if you already own units
+  if((counts[id]||0) > 0){ counts[id] -= 1; return true; }
+  const el = ELEMENTS[id];
+  if(!el || el.tier===0) return false; // no recipe, and you don't have a spare unit of it
+  if(BUGS[id]?.type==="recipe") return false; // v1.5: this formula doesn't actually craft it right now
+  for(const [a,b] of el.recipes){
+    const trial = {...counts};
+    if(canProduce(a, trial) && canProduce(b, trial)){
+      Object.assign(counts, trial);
+      return true;
+    }
+  }
+  return false;
+}
+
+// greedy allocator: for each of the 5 field slots, craft the single highest-tier thing still possible
+// with whatever resources are LEFT OVER after previous slots already spent theirs.
+// (greedy, not a full optimal-allocation solver — but transparent and matches how you'd actually play it)
+function computeOptimalField(counts){
+  let remaining = {...counts};
+  const picks = [];
+  const higherSorted = Object.values(ELEMENTS).filter(e=>e.tier>0 && BUGS[e.id]?.type!=="summon").sort((a,b)=> b.tier-a.tier || a.name.localeCompare(b.name));
+  const tier0Sorted = Object.values(ELEMENTS).filter(e=>e.tier===0).sort((a,b)=>a.name.localeCompare(b.name));
+  for(let slot=0; slot<5; slot++){
+    let picked = null;
+    for(const el of higherSorted){
+      const owned = (remaining[el.id]||0) > 0;
+      const trial = {...remaining};
+      if(canProduce(el.id, trial)){ picked = {id:el.id, trial, owned}; break; }
+    }
+    if(!picked){
+      for(const el of tier0Sorted){
+        const trial = {...remaining};
+        if(canProduce(el.id, trial)){ picked = {id:el.id, trial, owned:true}; break; }
+      }
+    }
+    if(!picked) break; // nothing craftable from what's left — leave remaining slots empty
+    remaining = picked.trial;
+    picks.push(picked);
+  }
+  return picks;
+}
+
+function calcField(){
+  const {ids, unknown} = parseTable();
+  lastTableIds = ids;
+
+  document.getElementById("fieldWarnings").textContent =
+    unknown.length ? T("unknownEls")(unknown.join(", ")) : "";
+
+  const counts = buildCounts(ids);
+  const totalUnits = ids.length;
+  const picks = computeOptimalField(counts);
+
+  const slotsDiv = document.getElementById("fieldSlots");
+  slotsDiv.innerHTML = "";
+  for(let i=0;i<5;i++){
+    const pick = picks[i];
+    const slot = document.createElement("div");
+    if(pick){
+      const el = ELEMENTS[pick.id];
+      slot.className = "field-slot";
+      slot.style.borderColor = TIER_COLORS[el.tier];
+      const tag = pick.owned ? T("ownedTag") : T("craftedTag");
+      slot.innerHTML = `<span>${EMOJI[el.id]||"◆"}</span><span class="fname">${el.name}${BUGS[el.id] ? ' 🐛' : ''}</span><span class="ftag">${tag}</span>`;
+      slot.onclick = ()=> showDetail(el.id);
+    } else {
+      slot.className = "field-slot empty";
+      slot.innerHTML = `<span>—</span>`;
+    }
+    slotsDiv.appendChild(slot);
+  }
+
+  document.getElementById("fieldSummary").textContent =
+    totalUnits===0 ? T("fieldEmpty") : T("fieldSummary")(totalUnits, picks.length);
+
+  // "show everything" = what's THEORETICALLY reachable one at a time from your original table,
+  // NOT all achievable simultaneously (that's what the 5 slots above already solve for)
+  const listBtn = document.getElementById("fieldListToggle");
+  listBtn.style.display = totalUnits ? "inline-block" : "none";
+  listBtn.textContent = T("fieldListShow");
+  const listBox = document.getElementById("fieldReachableList");
+  listBox.classList.remove("show");
+  const allPossible = Object.values(ELEMENTS).filter(el=>{
+    const trial = {...counts};
+    return canProduce(el.id, trial);
+  }).sort((a,b)=> b.tier-a.tier || a.name.localeCompare(b.name));
+  listBox.innerHTML = allPossible.map(e=>{
+    const owned = (counts[e.id]||0) > 0;
+    const tag = owned ? T("ownedTag") : T("craftedTag");
+    return `<div class="flist-item">[T${e.tier}] ${EMOJI[e.id]||"◆"} ${e.name} <span class="flist-tag">${tag}</span></div>`;
+  }).join("");
+
+  document.getElementById("fieldSyncRow").style.display = totalUnits ? "block" : "none";
+}
+
+function toggleReachableList(){
+  const box = document.getElementById("fieldReachableList");
+  const btn = document.getElementById("fieldListToggle");
+  box.classList.toggle("show");
+  btn.textContent = box.classList.contains("show") ? T("fieldListHide") : T("fieldListShow");
+}
+
+function syncTableToInventory(){
+  lastTableIds.forEach(id=> discovered.add(id));
+  discovered.add("fire"); discovered.add("water"); discovered.add("earth"); discovered.add("wind");
+  renderInventory();
+  document.getElementById("result").innerHTML = `<span class="new">${T("syncedMsg")}</span>`;
+  document.querySelector(".altar").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+// ---------- MEMORIZE PRIORITY ENGINE ----------
+let currentPage = 'grimoire';
+let priorityMode = 'efficiency';
+let viewMode = 'byTier'; // 'byTier' | 'global'
+let globalTierFilter = 'all'; // 'all' | '1'..'5'
+const expandedTiers = new Set(); // which tier sections are expanded in byTier view
+const costCache = {};
+
+// total base-element atoms needed to craft one unit from scratch via its primary recipe
+// real DPS from APK data. cooldown=0 elements are continuous-effect (sea, cloud, moat, etc.) —
+// their damage ticks on tick_rate instead of a discrete cooldown, so fall back to that.
+function getDPS(stats){
+  if(stats.cooldown > 0) return stats.damage / stats.cooldown;
+  if(stats.tick_rate > 0) return stats.damage / stats.tick_rate;
+  return stats.damage;
+}
+
+function getCost(id){
+  if(costCache[id] !== undefined) return costCache[id];
+  const el = ELEMENTS[id];
+  if(el.tier===0){ costCache[id] = 1; return 1; }
+  const [a,b] = el.recipes[0];
+  const c = getCost(a) + getCost(b);
+  costCache[id] = c;
+  return c;
+}
+
+function getVersatility(id){ return USED_IN[id] ? USED_IN[id].size : 0; }
+
+function getHigherReach(id){
+  const set = USED_IN[id];
+  if(!set) return 0;
+  let count = 0;
+  set.forEach(uid=>{ if(ELEMENTS[uid].tier > ELEMENTS[id].tier) count++; });
+  return count;
+}
+
+// prefer the real, reported mana cost; fall back to the craft-cost estimate when we don't have it yet
+function getManaCost(id){
+  if(MANA[id] !== undefined) return { value: MANA[id], estimated: false };
+  return { value: getCost(id), estimated: true };
+}
+
+function computeScore(vers, reach, cost, mode){
+  const base = vers + reach*2;
+  return mode==='efficiency' ? (cost>0 ? base/cost : 0) : base*cost;
+}
+
+function buildScored(els){
+  return els.map(e=>{
+    const vers = getVersatility(e.id);
+    const reach = getHigherReach(e.id);
+    const manaInfo = getManaCost(e.id);
+    return { el:e, vers, reach, cost:manaInfo.value, estimated:manaInfo.estimated, score: computeScore(vers, reach, manaInfo.value, priorityMode) };
+  }).sort((a,b)=> b.score - a.score || a.el.name.localeCompare(b.el.name));
+}
+
+function buildRowsHTML(scored, tierColorFn, showTierCol){
+  const maxScore = scored.length ? scored[0].score : 1;
+  return scored.map((s,i)=>{
+    const barPct = maxScore>0 ? Math.max(4, Math.round((s.score/maxScore)*100)) : 0;
+    const tierCol = showTierCol ? `<td class="pstat"><span class="tier-dot" style="background:${TIER_COLORS[s.el.tier]}"></span> ${tierName(s.el.tier)}</td>` : '';
+    const costCell = s.estimated ? `<span title="${T("estimatedCostTitle")}">${s.cost}*</span>` : s.cost;
+    return `<tr onclick="showPage('grimoire'); showDetail('${s.el.id}')">
+        <td class="prank">${i+1}</td>
+        <td class="pname">${EMOJI[s.el.id]||"◆"} ${s.el.name}${BUGS[s.el.id] ? '<span class="bug-badge" title="v1.5 bug">🐛</span>' : ''}</td>
+        ${tierCol}
+        <td class="pstat">${s.vers}</td>
+        <td class="pstat">${s.reach}</td>
+        <td class="pstat">${costCell}</td>
+        <td class="pscore">
+          ${s.score.toFixed(2)}
+          <div class="pbar-wrap"><div class="pbar" style="width:${barPct}%; background:${tierColorFn(s.el.tier)}"></div></div>
+        </td>
+      </tr>`;
+  }).join("");
+}
+
+function toggleTierSection(t){
+  if(expandedTiers.has(t)) expandedTiers.delete(t); else expandedTiers.add(t);
+  renderPriorityTables();
+}
+function expandAllTiers(){ for(let t=1;t<=5;t++) expandedTiers.add(t); renderPriorityTables(); }
+function collapseAllTiers(){ expandedTiers.clear(); renderPriorityTables(); }
+
+function buildScoredCombat(els){
+  return els.map(e=>{
+    const s = APK_STATS[e.id].base;
+    const dps = getDPS(s);
+    const score = s.mana_cost>0 ? dps/s.mana_cost : dps;
+    return { el:e, damage:s.damage, cooldown:s.cooldown, dps, mana:s.mana_cost, score };
+  }).sort((a,b)=> b.score - a.score || a.el.name.localeCompare(b.el.name));
+}
+
+function buildRowsHTMLCombat(scored, tierColorFn, showTierCol){
+  const maxScore = scored.length ? scored[0].score : 1;
+  return scored.map((s,i)=>{
+    const barPct = maxScore>0 ? Math.max(4, Math.round((s.score/maxScore)*100)) : 0;
+    const tierCol = showTierCol ? `<td class="pstat"><span class="tier-dot" style="background:${TIER_COLORS[s.el.tier]}"></span> ${tierName(s.el.tier)}</td>` : '';
+    return `<tr onclick="showPage('grimoire'); showDetail('${s.el.id}')">
+        <td class="prank">${i+1}</td>
+        <td class="pname">${EMOJI[s.el.id]||"◆"} ${s.el.name}${BUGS[s.el.id] ? '<span class="bug-badge" title="v1.5 bug">🐛</span>' : ''}</td>
+        ${tierCol}
+        <td class="pstat">${s.damage}</td>
+        <td class="pstat">${s.cooldown}s</td>
+        <td class="pstat">${Math.round(s.dps*100)/100}</td>
+        <td class="pstat">${s.mana}</td>
+        <td class="pscore">
+          ${s.score.toFixed(2)}
+          <div class="pbar-wrap"><div class="pbar" style="width:${barPct}%; background:${tierColorFn(s.el.tier)}"></div></div>
+        </td>
+      </tr>`;
+  }).join("");
+}
+
+function renderPriorityTables(){
+  const container = document.getElementById("priorityTables");
+  container.innerHTML = "";
+  const isCombat = priorityMode==='combat';
+
+  if(viewMode === 'global'){
+    const filterTier = globalTierFilter==='all' ? null : Number(globalTierFilter);
+    const els = Object.values(ELEMENTS).filter(e=> e.tier>0 && (filterTier===null || e.tier===filterTier));
+    const scored = isCombat ? buildScoredCombat(els) : buildScored(els);
+    const headers = isCombat
+      ? `<th>#</th><th>${T("colElement")}</th><th>${T("colTier")}</th><th>${T("colDamage")}</th><th>Cooldown</th><th>${T("colDPS")}</th><th>${T("legendCostLabel")}</th><th>${T("colScore")}</th>`
+      : `<th>#</th><th>${T("colElement")}</th><th>${T("colTier")}</th><th>${T("colVersatility")}</th><th>${T("colReach")}</th><th>${T("colCost")}</th><th>${T("colScore")}</th>`;
+    const section = document.createElement("div");
+    section.className = "priority-tier";
+    section.innerHTML = `
+      <table class="priority-table">
+        <thead><tr>${headers}</tr></thead>
+        <tbody>${isCombat ? buildRowsHTMLCombat(scored, t=>TIER_COLORS[t], true) : buildRowsHTML(scored, t=>TIER_COLORS[t], true)}</tbody>
+      </table>
+    `;
+    container.appendChild(section);
+    return;
+  }
+
+  // byTier view: collapsible per-tier sections
+  for(let t=1; t<=5; t++){
+    const els = Object.values(ELEMENTS).filter(e=>e.tier===t);
+    if(els.length===0) continue;
+    const scored = isCombat ? buildScoredCombat(els) : buildScored(els);
+    const isOpen = expandedTiers.has(t);
+    const headers = isCombat
+      ? `<th>#</th><th>${T("colElement")}</th><th>${T("colDamage")}</th><th>Cooldown</th><th>${T("colDPS")}</th><th>${T("legendCostLabel")}</th><th>${T("colScore")}</th>`
+      : `<th>#</th><th>${T("colElement")}</th><th>${T("colVersatility")}</th><th>${T("colReach")}</th><th>${T("colCost")}</th><th>${T("colScore")}</th>`;
+
+    const section = document.createElement("div");
+    section.className = "priority-tier";
+    section.innerHTML = `
+      <div class="priority-tier-head" onclick="toggleTierSection(${t})">
+        <span class="tier-chevron">${isOpen ? '▾' : '▸'}</span>
+        <span class="tier-dot" style="background:${TIER_COLORS[t]}"></span>
+        <h2>${tierName(t)}</h2>
+        <span class="tier-count">${els.length}</span>
+      </div>
+      <div class="priority-tier-body" style="display:${isOpen ? 'block' : 'none'}">
+        <table class="priority-table">
+          <thead><tr>${headers}</tr></thead>
+          <tbody>${isCombat ? buildRowsHTMLCombat(scored, ()=>TIER_COLORS[t], false) : buildRowsHTML(scored, ()=>TIER_COLORS[t], false)}</tbody>
+        </table>
+      </div>
+    `;
+    container.appendChild(section);
+  }
+}
+
+function setPriorityMode(mode){
+  priorityMode = mode;
+  document.querySelectorAll(".priority-mode-btn").forEach(b=> b.classList.toggle("active", b.dataset.mode===mode));
+  renderPriorityTables();
+}
+
+function setViewMode(mode){
+  viewMode = mode;
+  document.querySelectorAll(".view-btn").forEach(b=> b.classList.toggle("active", b.dataset.view===mode));
+  document.getElementById("tierFilterRow").style.display = mode==='global' ? 'flex' : 'none';
+  document.getElementById("tierCollapseRow").style.display = mode==='byTier' ? 'flex' : 'none';
+  renderPriorityTables();
+}
+
+function setGlobalTierFilter(f){
+  globalTierFilter = f;
+  document.querySelectorAll(".chip-filter").forEach(b=> b.classList.toggle("active", b.dataset.tier===f));
+  renderPriorityTables();
+}
+
+// ---------- CHEAT SHEET ----------
+function renderCheatSheet(){
+  const container = document.getElementById("cheatSheetContent");
+  let html = "";
+
+  html += `<div class="aura-banner" style="margin-bottom:16px;">⚙️ ${T("constantsLine")(GAME_CONSTANTS.startMana, GAME_CONSTANTS.startSlots, GAME_CONSTANTS.maxSlots, GAME_CONSTANTS.wavesPerChapter, GAME_CONSTANTS.manaPerWave)}</div>`;
+
+  const bugIds = Object.keys(BUGS);
+  if(bugIds.length){
+    html += `<div class="dbug-banner" style="margin-bottom:20px;"><b>🐛 ${T("knownBugsTitle")}</b><ul style="margin:6px 0 0; padding-left:20px;">`;
+    bugIds.forEach(id=>{
+      html += `<li>${EMOJI[id]||"◆"} ${ELEMENTS[id].name} — ${BUGS[id][LANG]}</li>`;
+    });
+    html += `</ul></div>`;
+  }
+
+  for(let t=0; t<=5; t++){
+    const els = Object.values(ELEMENTS).filter(e=>e.tier===t).sort((a,b)=>a.name.localeCompare(b.name));
+    if(!els.length) continue;
+    html += `<div class="cheat-tier">
+      <h2 style="color:${TIER_COLORS[t]}">${tierName(t)} <span class="cheat-count">(${els.length})</span></h2>
+      <div class="cheat-grid">`;
+    els.forEach(e=>{
+      const recipeStr = t===0 ? T("baseTagCard") : e.recipes.map(([a,b])=>`${ELEMENTS[a].name}+${ELEMENTS[b].name}`).join(" | ");
+      const badge = BUGS[e.id] ? '<span class="bug-badge" title="v1.5 bug">🐛</span>' : '';
+      const manaStr = MANA[e.id]!==undefined ? ` · 💠${MANA[e.id]}` : '';
+      const passiveStr = ABILITIES[e.id]?.passive ? ` · ${passiveLabel(ABILITIES[e.id].passive)}` : '';
+      html += `<div class="cheat-item"><b>${EMOJI[e.id]||"◆"} ${e.name}${badge}</b><span>${recipeStr}${manaStr}${passiveStr}</span></div>`;
+    });
+    html += `</div></div>`;
+  }
+  container.innerHTML = html;
+}
+
+function downloadCheatSheetTxt(){
+  const lines = [];
+  lines.push("INFINITE CRAFTER (TD) — v1.5 Cheat Sheet");
+  lines.push("=".repeat(42));
+  lines.push("");
+  lines.push(T("constantsLine")(GAME_CONSTANTS.startMana, GAME_CONSTANTS.startSlots, GAME_CONSTANTS.maxSlots, GAME_CONSTANTS.wavesPerChapter, GAME_CONSTANTS.manaPerWave));
+
+  const bugIds = Object.keys(BUGS);
+  if(bugIds.length){
+    lines.push("");
+    lines.push(`!! ${T("knownBugsTitle")}`);
+    bugIds.forEach(id=> lines.push(`- ${ELEMENTS[id].name}: ${BUGS[id][LANG]}`));
+  }
+
+  for(let t=0; t<=5; t++){
+    const els = Object.values(ELEMENTS).filter(e=>e.tier===t).sort((a,b)=>a.name.localeCompare(b.name));
+    if(!els.length) continue;
+    lines.push("");
+    lines.push(`## ${tierName(t)}`);
+    els.forEach(e=>{
+      const bugTag = BUGS[e.id] ? " [BUG]" : "";
+      const manaTag = MANA[e.id]!==undefined ? ` [Mana:${MANA[e.id]}]` : "";
+      if(t===0){ lines.push(`- ${e.name} (${T("baseTagCard")})${bugTag}${manaTag}`); }
+      else{
+        const recipeStr = e.recipes.map(([a,b])=>`${ELEMENTS[a].name} + ${ELEMENTS[b].name}`).join(" | ");
+        lines.push(`- ${e.name}: ${recipeStr}${bugTag}${manaTag}`);
+      }
+    });
+  }
+  const blob = new Blob([lines.join("\n")], {type:"text/plain"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "infinite_crafter_td_cheatsheet.txt";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ---------- DATA HEALTH CHECK ----------
+function runHealthCheck(){
+  const issues = [];
+
+  // 1. broken ingredient references (typo'd or removed ids)
+  Object.values(ELEMENTS).forEach(el=>{
+    el.recipes.forEach(([a,b])=>{
+      if(!ELEMENTS[a]) issues.push(T("healthBroken")(el.name, a));
+      if(!ELEMENTS[b]) issues.push(T("healthBroken")(el.name, b));
+    });
+  });
+
+  // 2. reachability from the 4 base elements (unlimited-reuse closure — structural check only,
+  //    not the same as the resource-consumption engine used elsewhere in the tool)
+  const reachable = new Set(["fire","water","earth","wind"]);
+  let changed = true;
+  while(changed){
+    changed = false;
+    Object.values(ELEMENTS).forEach(el=>{
+      if(reachable.has(el.id)) return;
+      const ok = el.recipes.some(([a,b])=> reachable.has(a) && reachable.has(b));
+      if(ok){ reachable.add(el.id); changed = true; }
+    });
+  }
+  Object.values(ELEMENTS).forEach(el=>{
+    if(!reachable.has(el.id)) issues.push(T("healthOrphan")(el.name));
+  });
+
+  // 3. duplicate recipes — two different elements sharing the exact same ingredient pair
+  //    (usually a copy-paste slip when adding new elements by hand)
+  const recipeMap = {}; // "a|b" (sorted) -> [element ids using it]
+  Object.values(ELEMENTS).forEach(el=>{
+    el.recipes.forEach(([a,b])=>{
+      const key = [a,b].sort().join("|");
+      recipeMap[key] = recipeMap[key] || [];
+      recipeMap[key].push(el.id);
+    });
+  });
+  Object.entries(recipeMap).forEach(([key, ids])=>{
+    const uniqueIds = [...new Set(ids)];
+    if(uniqueIds.length > 1){
+      const [a,b] = key.split("|");
+      const names = uniqueIds.map(id=>ELEMENTS[id].name).join(", ");
+      issues.push(T("healthDuplicate")(ELEMENTS[a]?.name||a, ELEMENTS[b]?.name||b, names));
+    }
+  });
+
+  return issues;
+}
+
+function showHealthCheck(){
+  const issues = runHealthCheck();
+  const box = document.getElementById("healthCheckResult");
+  box.classList.add("show");
+  if(issues.length===0){
+    box.className = "health-result show ok";
+    box.innerHTML = `<span>${T("healthOk")}</span>`;
+  } else {
+    box.className = "health-result show bad";
+    box.innerHTML = `<div class="health-title">${T("healthBad")(issues.length)}</div><ul>${issues.map(i=>`<li>${i}</li>`).join("")}</ul>`;
+  }
+}
+
+// ---------- COMPARE ----------
+function populateElementSelect(sel){
+  const byTier = {};
+  Object.values(ELEMENTS).forEach(e=>{ (byTier[e.tier] = byTier[e.tier]||[]).push(e); });
+  for(let t=0; t<=5; t++){
+    if(!byTier[t]) continue;
+    const group = document.createElement("optgroup");
+    group.label = tierName(t);
+    byTier[t].sort((a,b)=>a.name.localeCompare(b.name)).forEach(e=>{
+      const opt = document.createElement("option");
+      opt.value = e.id;
+      opt.textContent = `${EMOJI[e.id]||"◆"} ${e.name}`;
+      group.appendChild(opt);
+    });
+    sel.appendChild(group);
+  }
+}
+
+function populateCompareSelects(){
+  const selA = document.getElementById("compareA");
+  const selB = document.getElementById("compareB");
+  if(selA.options.length) return; // already populated
+  populateElementSelect(selA);
+  populateElementSelect(selB);
+  selA.value = "katana";
+  selB.value = "sword";
+}
+
+function compareRow(label, a, b, direction, fmt){
+  fmt = fmt || (v=>v);
+  let clsA = "", clsB = "";
+  if(direction==="higher"){ if(a>b){clsA="win";clsB="lose";} else if(b>a){clsB="win";clsA="lose";} }
+  if(direction==="lower"){ if(a<b){clsA="win";clsB="lose";} else if(b<a){clsB="win";clsA="lose";} }
+  return `<tr><td class="metric-name">${label}</td><td class="${clsA}">${fmt(a)}</td><td class="${clsB}">${fmt(b)}</td></tr>`;
+}
+
+let compareLevel = 'base'; // 'base' | 'max'
+
+function setCompareLevel(level){
+  compareLevel = level;
+  document.querySelectorAll(".compare-level-btn").forEach(b=> b.classList.toggle("active", b.dataset.level===level));
+  renderCompare();
+}
+
+function statsForCompare(id){
+  const data = APK_STATS[id];
+  const descStack = [`${T("levelLabel")} 0: "${data.base.description}"`];
+  if(compareLevel==='max' && data.upgrades.length){
+    data.upgrades.forEach(u=> descStack.push(`${T("levelLabel")} ${u.level}: "${u.description}"`));
+    const top = data.upgrades[data.upgrades.length-1];
+    return { stats: top, levelNote: `${T("levelLabel")} ${top.level}`, descStack };
+  }
+  return { stats: data.base, levelNote: T("levelLabel")+" 0", descStack };
+}
+
+function renderCompare(){
+  populateCompareSelects();
+  const idA = document.getElementById("compareA").value;
+  const idB = document.getElementById("compareB").value;
+  const elA = ELEMENTS[idA], elB = ELEMENTS[idB];
+  const { stats: sA, levelNote: noteA, descStack: descA } = statsForCompare(idA);
+  const { stats: sB, levelNote: noteB, descStack: descB } = statsForCompare(idB);
+  const abA = ABILITIES[idA], abB = ABILITIES[idB];
+
+  const dpsA = getDPS(sA), dpsB = getDPS(sB);
+  const effA = sA.mana_cost>0 ? dpsA/sA.mana_cost : dpsA;
+  const effB = sB.mana_cost>0 ? dpsB/sB.mana_cost : dpsB;
+  const fmtNum = v => Math.round(v*100)/100;
+  const anyTickBased = sA.cooldown===0 || sB.cooldown===0;
+  const descListHtml = arr => `<ul class="compare-evo-stack">${arr.map(d=>`<li>${d}</li>`).join("")}</ul>`;
+
+  let html = `<table class="compare-table">
+    <tr><th></th><th>${EMOJI[idA]||"◆"} ${elA.name}${BUGS[idA]?' 🐛':''}<br><span class="compare-level-note">${noteA}</span></th><th>${EMOJI[idB]||"◆"} ${elB.name}${BUGS[idB]?' 🐛':''}<br><span class="compare-level-note">${noteB}</span></th></tr>
+    <tr class="compare-desc-row"><td></td><td>${descListHtml(descA)}</td><td>${descListHtml(descB)}</td></tr>`;
+  html += compareRow(T("colRole"), roleLabel(idA)||"—", roleLabel(idB)||"—", "none");
+  html += compareRow(T("colTier"), tierName(elA.tier), tierName(elB.tier), "none");
+  html += compareRow(T("legendCostLabel"), sA.mana_cost, sB.mana_cost, "lower");
+  html += compareRow("Damage", sA.damage, sB.damage, "higher");
+  html += compareRow("Cooldown", sA.cooldown, sB.cooldown, "lower", v=>v+"s");
+  html += compareRow("DPS", dpsA, dpsB, "higher", fmtNum);
+  html += compareRow(T("manaEfficiency"), effA, effB, "higher", fmtNum);
+  html += compareRow("Range", sA.range, sB.range, "none");
+  html += compareRow(T("colSellPrice"), sA.sell_price, sB.sell_price, "higher", v=>"💰"+v);
+  html += compareRow(T("levelLabel")+"s ("+T("showEvo").replace("⬆️ ","")+")", APK_STATS[idA].upgrades.length, APK_STATS[idB].upgrades.length, "higher");
+  html += `<tr><td class="metric-name">${T("passiveLabel").replace("🛡️ ","")}</td>
+    <td>${abA && abA.passive ? passiveLabel(abA.passive) : T("passiveUnreported")}</td>
+    <td>${abB && abB.passive ? passiveLabel(abB.passive) : T("passiveUnreported")}</td></tr>`;
+  html += `<tr><td class="metric-name">${T("knownBugsTitle").replace(" v1.5","")}</td>
+    <td class="${BUGS[idA]?'warn':''}">${BUGS[idA] ? '🐛 '+BUGS[idA].type : '—'}</td>
+    <td class="${BUGS[idB]?'warn':''}">${BUGS[idB] ? '🐛 '+BUGS[idB].type : '—'}</td></tr>`;
+  html += `</table>`;
+  if(anyTickBased) html += `<p class="compare-footnote">${T("tickNote")}</p>`;
+
+
+  document.getElementById("compareTable").innerHTML = html;
+}
+
+function showPage(name){
+  currentPage = name;
+  document.getElementById("pageGrimoire").style.display = name==='grimoire' ? 'block' : 'none';
+  document.getElementById("pagePriority").style.display = name==='priority' ? 'block' : 'none';
+  document.getElementById("pageCheatsheet").style.display = name==='cheatsheet' ? 'block' : 'none';
+  document.getElementById("pageCompare").style.display = name==='compare' ? 'block' : 'none';
+  document.querySelectorAll(".page-nav-btn").forEach(b=> b.classList.toggle("active", b.dataset.page===name));
+  if(name==='priority'){ renderPriorityTables(); }
+  if(name==='cheatsheet'){ renderCheatSheet(); }
+  if(name==='compare'){ renderCompare(); }
+}
+
+// ---------- INIT ----------
+setLang('tr');
+</script>
+
+</body>
+</html>
